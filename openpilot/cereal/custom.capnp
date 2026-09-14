@@ -516,7 +516,7 @@ struct Navigationd @0xc2243c65e0340384 {
   # mapped lane count says the adjacent lane runs our way, never toward oncoming traffic
   laneChangeAutoConfirm @11 :Bool;
 
-  # latest audio prompt, as semantics rather than any rendering — soundd owns how a cue
+  # latest audio prompt, as semantics rather than any rendering: soundd owns how a cue
   # sounds. Sticky until the next cue: consumers edge-detect on audioCueId, which
   # increments once per cue, so a late subscriber must not replay the first value it sees.
   # kind: 'turn' | 'slightTurn' | 'sharpTurn' | 'uturn' | 'keep' | 'exit' | 'merge' |
