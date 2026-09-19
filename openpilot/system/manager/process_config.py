@@ -74,6 +74,13 @@ def livestream(started: bool, params: Params, CP: car.CarParams) -> bool:
 def use_copyparty(started, params, CP: car.CarParams) -> bool:
   return bool(params.get_bool("EnableCopyparty"))
 
+TAILSCALE_DIR = "/data/tailscale"
+
+def use_tailscale(started, params, CP: car.CarParams) -> bool:
+  # installed by sunnypilot/tools/tailscale_install.sh; a systemd unit means an install
+  # managed outside the branch already owns the daemon and its state
+  return os.path.isfile(f"{TAILSCALE_DIR}/tailscaled") and not os.path.exists("/etc/systemd/system/tailscaled.service")
+
 def sunnylink_ready_shim(started, params, CP: car.CarParams) -> bool:
   """Shim for sunnylink_ready to match the process manager signature."""
   return sunnylink_ready(params)
@@ -183,6 +190,8 @@ procs += [
   PythonProcess("mapd_manager", "openpilot.sunnypilot.mapd.mapd_manager", always_run),
 
   PythonProcess("gps_fuser", "openpilot.sunnypilot.selfdrive.locationd.gps_fuser", only_onroad),
+  NativeProcess("tailscaled", TAILSCALE_DIR, ["./tailscaled", f"--state={TAILSCALE_DIR}/tailscaled.state",
+                f"--socket={TAILSCALE_DIR}/tailscaled.sock", "--tun=userspace-networking"], use_tailscale, enabled=not PC),
 ]
 
 if os.path.exists("../../sunnypilot/sunnylink/uploader.py"):
