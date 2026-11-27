@@ -32,7 +32,7 @@ class TestDestinationd(NavdTestCase):
     self.params = Params()
     self.params.put("MapboxToken", TOKEN, block=True)
     self.params.put("AllowNavigation", True, block=True)
-    self.params.put("LastGPSPositionLLK", json.dumps({"latitude": 34.23, "longitude": -119.17}), block=True)
+    self.params.put("LastGPSPositionFused", json.dumps({"latitude": 34.23, "longitude": -119.17}), block=True)
 
     # parked by default; individual tests flip this to exercise the gate
     self.vehicle = SimpleNamespace(offroad=True, can_set=True)
@@ -169,7 +169,7 @@ class TestDestinationd(NavdTestCase):
     assert self.get("/api/routes?lon=-119.03&lat=34.22").status_code == 502
 
   def test_routes_without_a_position(self):
-    self.params.remove("LastGPSPositionLLK")
+    self.params.remove("LastGPSPositionFused")
     assert self.get("/api/routes?lon=-119.03&lat=34.22").status_code == 409
 
   def test_navigate_writes_route_preference_and_recent(self):

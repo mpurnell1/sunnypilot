@@ -62,7 +62,7 @@ class DestinationAPI:
     text = str(text).strip()
     if not text:
       raise ApiError("empty query")
-    results = self.mapbox.search_places(text, coordinate_from_param("LastGPSPositionLLK", self.params))
+    results = self.mapbox.search_places(text, coordinate_from_param("LastGPSPositionFused", self.params))
     if results is None:
       raise ApiError("search failed, check the connection and Mapbox token", status=502)
     return {"results": results}
@@ -72,7 +72,7 @@ class DestinationAPI:
       end_lon, end_lat = float(end_lon), float(end_lat)
     except (TypeError, ValueError):
       raise ApiError("lon and lat are required") from None
-    position = coordinate_from_param("LastGPSPositionLLK", self.params)
+    position = coordinate_from_param("LastGPSPositionFused", self.params)
     if position is None:
       # no start point to preview from; the destination can still be set, navd routes once there is a fix
       raise ApiError("no known device position", status=409)

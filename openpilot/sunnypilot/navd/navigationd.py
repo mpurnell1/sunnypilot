@@ -8,7 +8,6 @@ import json
 import platform
 from concurrent.futures import Future, ThreadPoolExecutor
 from dataclasses import dataclass, field
-from math import degrees
 from numpy import interp
 from time import monotonic
 
@@ -116,7 +115,7 @@ class Navigationd:
     self.retry = RouteRetry()
     self.hint = HintDebounce()
 
-    self.sm = messaging.SubMaster(['carState', 'liveLocationKalman'])
+    self.sm = messaging.SubMaster(['carState', 'gpsLocationSP'])
     self.pm = messaging.PubMaster(['navigationd'])
     self.rk = Ratekeeper(3)
 
@@ -376,12 +375,12 @@ class Navigationd:
 
     while True:
       self.sm.update(0)
-      location = self.sm['liveLocationKalman']
-      localizer_valid = location.positionGeodetic.valid if location else False
+      location = self.sm['gpsLocationSP']
+      localizer_valid = self.sm.valid['gpsLocationSP'] and location.hasFix
 
       if localizer_valid:
-        self.last_bearing = degrees(location.calibratedOrientationNED.value[2])
-        self.last_position = Coordinate(location.positionGeodetic.value[0], location.positionGeodetic.value[1])
+        self.last_bearing = location.bearingDeg
+        self.last_position = Coordinate(location.latitude, location.longitude)
 
       self._update_params()
       banner, progress, guidance = self._update_navigation()
