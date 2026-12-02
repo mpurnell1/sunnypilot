@@ -14,7 +14,7 @@ KP_LAST: dict[type, float] = {LatControlTorque: KP_V1, LatControlTorqueV0: KP_V0
 
 
 class TestSubaruTorqueGains(OpenpilotTestCase):
-  """Both torque controllers carry the Subaru low-speed gain schedule, since controlsd_ext picks V0 by
+  """Both torque controllers carry the Forester's low-speed gain schedule, since controlsd_ext picks V0 by
   the TorqueControlTune param."""
 
   CONTROLLERS = (LatControlTorque, LatControlTorqueV0)
@@ -32,13 +32,14 @@ class TestSubaruTorqueGains(OpenpilotTestCase):
       CP.lateralTuning.torque.friction = 0.1
     return cls(CP.as_reader(), convert_to_capnp(CP_SP).as_reader(), CI, DT_CTRL)
 
-  def test_subaru_low_speed_gains_in_both_controllers(self):
+  def test_forester_low_speed_gains_in_both_controllers(self):
     for cls in self.CONTROLLERS:
       speeds, gains = self._controller(SUBARU.SUBARU_FORESTER, cls).pid._k_p
       assert list(gains) == KP_INTERP_SUBARU_LOW + [KP_LAST[cls]], cls.__module__
       assert speeds[-1] == 30
 
-  def test_other_brands_keep_the_stock_gains(self):
-    for cls in self.CONTROLLERS:
-      gains = self._controller(TOYOTA.TOYOTA_RAV4, cls).pid._k_p[1]
-      assert list(gains) == KP_INTERP[:-1] + [KP_LAST[cls]], cls.__module__
+  def test_other_cars_keep_the_stock_gains(self):
+    for car in (TOYOTA.TOYOTA_RAV4, SUBARU.SUBARU_OUTBACK):
+      for cls in self.CONTROLLERS:
+        gains = self._controller(car, cls).pid._k_p[1]
+        assert list(gains) == KP_INTERP[:-1] + [KP_LAST[cls]], (car, cls.__module__)
