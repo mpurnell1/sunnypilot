@@ -27,6 +27,12 @@ KI = 0.15
 
 INTERP_SPEEDS = [1, 1.5, 2.0, 3.0, 5, 7.5, 10, 15, 30]
 KP_INTERP = [250, 120, 65, 30, 11.5, 5.5, 3.5, 2.0, KP]
+# The Forester's rack turns about 10x further per unit torque at 3 to 5 m/s than at highway speed
+# and 3x at 8 to 12 m/s (measured over 44 h of logs, .scratch/rack_gain_large.py), where the v^2
+# schedule above assumes it is constant. Against its slew the stock gains below 8 m/s then sustain
+# a bang-bang limit cycle, +-40 to 70 deg at 0.4 Hz hands off (notes/lateral-oscillation.md).
+# Below 15 m/s only; the road-speed gain is each controller's own.
+KP_INTERP_SUBARU_LOW = [60, 30, 16, 8, 4, 3.8, 3.5, 2.0]
 
 LP_FILTER_CUTOFF_HZ = 1.2
 JERK_LOOKAHEAD_SECONDS = 0.19
@@ -40,7 +46,8 @@ class LatControlTorque(LatControl):
     self.torque_params = CP.lateralTuning.torque.as_builder()
     self.torque_from_lateral_accel = CI.torque_from_lateral_accel()
     self.lateral_accel_from_torque = CI.lateral_accel_from_torque()
-    self.pid = PIDController([INTERP_SPEEDS, KP_INTERP], KI, rate=1/self.dt)
+    kp = KP_INTERP_SUBARU_LOW + [KP] if CP.carFingerprint == "SUBARU_FORESTER" else KP_INTERP
+    self.pid = PIDController([INTERP_SPEEDS, kp], KI, rate=1/self.dt)
     self.update_limits()
     self.steering_angle_deadzone_deg = self.torque_params.steeringAngleDeadzoneDeg
     self.lat_accel_request_buffer_len = int(LAT_ACCEL_REQUEST_BUFFER_SECONDS / self.dt)
