@@ -1,6 +1,6 @@
 from opendbc.car import DT_CTRL
 from opendbc.car.structs import car
-from opendbc.car.subaru.values import CAR
+from opendbc.car.subaru.values import CAR, SubaruFlags
 from openpilot.cereal import log
 from openpilot.selfdrive.car.car_events import CarEvents, SUBARU_CUT_FADE_FRAMES, SUBARU_CUT_ANGLE_DEG, SUBARU_CUT_HOLD_TORQUE
 from openpilot.common.test import OpenpilotTestCase
@@ -18,7 +18,8 @@ def car_state(**fields):
 
 class TestSubaruHighAngleCut(OpenpilotTestCase):
   def setup_method(self):
-    self.car_events = CarEvents(car.CarParams.new_message(brand='subaru', carFingerprint=CAR.SUBARU_FORESTER))
+    self.car_events = CarEvents(car.CarParams.new_message(brand='subaru', carFingerprint=CAR.SUBARU_FORESTER,
+                                                          flags=SubaruFlags.STEER_RATE_LIMITED.value))
     self.CS_prev = car_state()
 
   def _drive(self, CS, frames):
@@ -50,3 +51,9 @@ class TestSubaruHighAngleCut(OpenpilotTestCase):
   def test_fault_outside_the_envelope_keeps_the_stock_alert(self):
     self._drive(car_state(vEgo=20., steeringAngleDeg=10.), UNPRESSED_FRAMES)
     assert self._drive(car_state(vEgo=20., steeringAngleDeg=10., steerFaultTemporary=True), 1) == {EventName.steerTempUnavailable}
+
+  def test_a_subaru_without_the_guard_keeps_the_stock_alert(self):
+    self.car_events = CarEvents(car.CarParams.new_message(brand='subaru', carFingerprint=CAR.SUBARU_FORESTER_2022,
+                                                          flags=SubaruFlags.LKAS_ANGLE.value))
+    self._drive(car_state(), UNPRESSED_FRAMES)
+    assert self._drive(car_state(steerFaultTemporary=True, steeringTorque=LIGHT_HAND_TORQUE), 1) == {EventName.steerTempUnavailable}
