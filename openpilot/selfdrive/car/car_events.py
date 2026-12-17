@@ -5,6 +5,7 @@ from opendbc.car.car_helpers import interfaces
 from opendbc.car.common.conversions import Conversions as CV
 from opendbc.car.interfaces import MAX_CTRL_SPEED
 from opendbc.car.subaru.carstate import HIGH_ANGLE_GATE_SPEED_KPH
+from opendbc.car.subaru.values import SubaruFlags
 from opendbc.car.toyota.values import ToyotaFlags
 
 from openpilot.selfdrive.selfdrived.events import Events
@@ -108,8 +109,9 @@ class CarEvents:
     return events
 
   def expected_steer_cut(self, CS: car.CarState) -> bool:
-    return self.CP.brand == 'subaru' and CS.vEgo < HIGH_ANGLE_GATE_SPEED_KPH * CV.KPH_TO_MS and \
-           abs(CS.steeringAngleDeg) >= SUBARU_CUT_ANGLE_DEG
+    # only where opendbc's high-angle guard makes the cut; on any other Subaru a fault here is the EPS's own
+    return self.CP.brand == 'subaru' and bool(self.CP.flags & SubaruFlags.STEER_RATE_LIMITED) and \
+           CS.vEgo < HIGH_ANGLE_GATE_SPEED_KPH * CV.KPH_TO_MS and abs(CS.steeringAngleDeg) >= SUBARU_CUT_ANGLE_DEG
 
   def create_common_events(self, CS: structs.CarState, CS_prev: car.CarState):
     events = Events()
