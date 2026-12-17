@@ -1,4 +1,5 @@
 #!/usr/bin/env python3
+import math
 import os
 import time
 import threading
@@ -85,6 +86,8 @@ class SelfdriveD:
     self.big_model_active = False
     self.big_model_failed = False
     self.big_model_ready_t = 0.
+    self.ready_chime_t = math.inf
+    self.initialized_t = math.inf
 
     # Setup sockets
     self.pm = messaging.PubMaster(['selfdriveState', 'onroadEvents'] + ['selfdriveStateSP', 'onroadEventsSP'])
@@ -198,7 +201,11 @@ class SelfdriveD:
     loading = self.chestnut_loading
     if self.big_model_loading and not loading:
       self.big_model_ready_t = time.monotonic()
-    if not (self.enabled or self.mads.enabled) and time.monotonic() < self.big_model_ready_t + 2.:
+      self.ready_chime_t = self.big_model_ready_t
+    # pandad switches the panda to the car's safety mode right after initialization, and a comma four's panda
+    # stops answering for 300 ms if this sound is playing through it at that moment
+    ready_chime_t = max(self.ready_chime_t, self.initialized_t + 1.)
+    if not (self.enabled or self.mads.enabled) and ready_chime_t <= time.monotonic() < ready_chime_t + 2.:
       self.events_sp.add(custom.OnroadEventSP.EventName.bigModelReady)
     self.big_model_loading = loading
     if self.big_model_loading:
@@ -567,6 +574,7 @@ class SelfdriveD:
           self.state_machine.state = State.enabled
 
         self.initialized = True
+        self.initialized_t = time.monotonic()
         cloudlog.event(
           "selfdrived.initialized",
           dt=self.sm.frame*DT_CTRL,
