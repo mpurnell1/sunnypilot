@@ -104,6 +104,7 @@ class ModelState(ModelStateBase):
     self.LAT_SMOOTH_SECONDS = float(overrides.get('lat', ".0"))
     self.LONG_SMOOTH_SECONDS = float(overrides.get('long', ".0"))
     self.MIN_LAT_CONTROL_SPEED = 0.3
+    self.angle_control = False
     self.PLANPLUS_CONTROL: float = 1.0
     self.chestnut = chestnut
 
@@ -254,7 +255,8 @@ class ModelState(ModelStateBase):
 
     if self.generation is not None and self.generation >= 10: # smooth curvature for post FOF models
       if v_ego > self.MIN_LAT_CONTROL_SPEED:
-        desired_curvature = smooth_value(desired_curvature, prev_action.desiredCurvature, lat_smooth_seconds(v_ego, self.LAT_SMOOTH_SECONDS))
+        tau = lat_smooth_seconds(v_ego, self.LAT_SMOOTH_SECONDS, self.angle_control)
+        desired_curvature = smooth_value(desired_curvature, prev_action.desiredCurvature, tau)
       else:
         desired_curvature = prev_action.desiredCurvature
 
@@ -369,6 +371,9 @@ def main(demo=False):
   else:
     CP = messaging.log_from_bytes(params.get("CarParams", block=True), car.CarParams)
   cloudlog.info("modeld got CarParams: %s", CP.brand)
+  for m in (model, small_model):
+    if m is not None:
+      m.angle_control = CP.steerControlType == car.CarParams.SteerControlType.angle
 
   # TODO Move smooth seconds to action function
   long_delay = CP.longitudinalActuatorDelay + model.LONG_SMOOTH_SECONDS
@@ -426,7 +431,7 @@ def main(demo=False):
       model.PLANPLUS_CONTROL = params.get("PlanplusControl", return_default=True)
       camera_offset_helper.load_offset(params)
       blendful_enabled = params.get_bool("Blendful")
-    lat_delay = model.lat_delay + lat_smooth_seconds(v_ego, model.LAT_SMOOTH_SECONDS)
+    lat_delay = model.lat_delay + lat_smooth_seconds(v_ego, model.LAT_SMOOTH_SECONDS, model.angle_control)
     if sm.updated["extrinsicsCalibration"] and sm.seen['narrowRoadCameraState'] and sm.seen['deviceState']:
       device_from_calib_euler = np.array(sm["extrinsicsCalibration"].rpyCalib, dtype=np.float32)
       dc = DEVICE_CAMERAS[(str(sm['deviceState'].deviceType), str(sm['narrowRoadCameraState'].sensor))]

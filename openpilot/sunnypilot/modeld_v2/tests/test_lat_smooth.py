@@ -21,8 +21,12 @@ class TestLatSmooth(OpenpilotTestCase):
     assert lat_smooth_seconds(12.0, 0.0) == 0.15
     assert lat_smooth_seconds(30.0, 0.0) == 0.0
 
+  def test_angle_car_keeps_the_models_constant(self):
+    for v_ego in (0.0, 5.0, 12.0, 30.0):
+      assert lat_smooth_seconds(v_ego, 0.1, angle_control=True) == 0.1
+
   def test_action_smooths_the_request_with_the_scheduled_constant(self):
-    state: Any = MockStruct(LONG_SMOOTH_SECONDS=0.3, LAT_SMOOTH_SECONDS=0.1, MIN_LAT_CONTROL_SPEED=0.3, generation=12)
+    state: Any = MockStruct(LONG_SMOOTH_SECONDS=0.3, LAT_SMOOTH_SECONDS=0.1, MIN_LAT_CONTROL_SPEED=0.3, generation=12, angle_control=False)
     prev = log.ModelDataV2.Action(desiredCurvature=0.0, desiredAcceleration=0.0)
     for v_ego, tau in ((3.0, 0.4), (25.0, 0.1)):
       raw = np.array([[0.02 * v_ego ** 2, 0.0]], dtype=np.float32)

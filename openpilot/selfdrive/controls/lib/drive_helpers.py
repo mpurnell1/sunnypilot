@@ -28,12 +28,12 @@ def smooth_value(val, prev_val, tau, dt=DT_MDL):
 # passes it to the wheel, so smooth the request (not the command, which keeps the loop's phase
 # margin). Schedule widened from the Nissan angle filter after road logs showed the wobble reaches
 # to ~12 m/s (notes/lateral-oscillation.md); the model's own constant holds where the schedule is
-# shorter.
+# shorter. An angle car has no torque loop to pass the ripple on, so it keeps the model's constant.
 LAT_SMOOTH_BP = [5.0, 8.0, 12.0, 20.0]  # m/s
 LAT_SMOOTH_V = [0.4, 0.3, 0.15, 0.0]  # s
 
-def lat_smooth_seconds(v_ego, base):
-  return max(base, float(np.interp(v_ego, LAT_SMOOTH_BP, LAT_SMOOTH_V)))
+def lat_smooth_seconds(v_ego, base, angle_control=False):
+  return base if angle_control else max(base, float(np.interp(v_ego, LAT_SMOOTH_BP, LAT_SMOOTH_V)))
 
 def clip_curvature(v_ego, prev_curvature, new_curvature, roll) -> tuple[float, bool]:
   # This function respects ISO lateral jerk and acceleration limits + a max curvature
