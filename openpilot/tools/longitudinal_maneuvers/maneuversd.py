@@ -60,8 +60,8 @@ class Maneuver:
 
     return float(action_accel)
 
-  def get_accel(self, v_ego: float, long_active: bool, standstill: bool, cruise_standstill: bool, set_speed_low: bool = False, /) -> float:
-    ready = abs(v_ego - self.initial_speed) < 0.3 and long_active and not cruise_standstill and not set_speed_low
+  def get_accel(self, v_ego: float, long_active: bool, standstill: bool, cruise_standstill: bool, /) -> float:
+    ready = abs(v_ego - self.initial_speed) < 0.3 and long_active and not cruise_standstill
     if self.initial_speed < 0.01:
       ready = ready and standstill
     self._ready_cnt = (self._ready_cnt + 1) if ready else 0
@@ -179,8 +179,8 @@ def main():
 
     if maneuver is not None:
       set_speed_low = holds_set_speed and sm['carControl'].longActive and sm['carState'].cruiseState.speed < top_speed
-      accel = maneuver.get_accel(v_ego, sm['carControl'].longActive, sm['carState'].standstill, sm['carState'].cruiseState.standstill,
-                                 set_speed_low)
+      accel = maneuver.get_accel(v_ego, sm['carControl'].longActive and not set_speed_low, sm['carState'].standstill,
+                                 sm['carState'].cruiseState.standstill)
 
       if maneuver.active:
         alert_msg.alertDebug.alertText1 = f'Maneuver Active: {accel:0.2f} m/s^2'
