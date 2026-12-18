@@ -2,6 +2,7 @@
 import numpy as np
 from dataclasses import dataclass
 
+from opendbc.car.structs import car
 from openpilot.cereal import messaging
 from openpilot.common.constants import CV
 from openpilot.common.realtime import DT_MDL
@@ -59,8 +60,8 @@ class Maneuver:
 
     return float(action_accel)
 
-  def get_accel(self, v_ego: float, long_active: bool, standstill: bool, cruise_standstill: bool, /) -> float:
-    ready = abs(v_ego - self.initial_speed) < 0.3 and long_active and not cruise_standstill
+  def get_accel(self, v_ego: float, long_active: bool, standstill: bool, cruise_standstill: bool, set_speed_low: bool = False, /) -> float:
+    ready = abs(v_ego - self.initial_speed) < 0.3 and long_active and not cruise_standstill and not set_speed_low
     if self.initial_speed < 0.01:
       ready = ready and standstill
     self._ready_cnt = (self._ready_cnt + 1) if ready else 0
@@ -77,6 +78,15 @@ class Maneuver:
     self._active = False
     self._action_frames = 0
     self._action_index = 0
+
+  @property
+  def top_speed(self) -> float:
+    speed = top = self.initial_speed
+    for action in self.actions:
+      for frame in range(int(action.time_bp[-1] / DT_MDL) + 1):
+        speed = max(speed + float(np.interp(frame * DT_MDL, action.time_bp, action.accel_bp)) * DT_MDL, 0.)
+        top = max(top, speed)
+    return top
 
   @property
   def finished(self):
@@ -140,7 +150,10 @@ MANEUVERS = [
 def main():
   params = Params()
   cloudlog.info("maneuversd is waiting for CarParams")
-  params.get("CarParams", block=True)
+  CP = messaging.log_from_bytes(params.get("CarParams", block=True), car.CarParams)
+  # Subaru's camera stays in the loop: it brakes for its own set speed, and faults when the car does not slow
+  holds_set_speed = CP.brand == "subaru"
+  top_speed = max(m.top_speed for m in MANEUVERS)
 
   sm = messaging.SubMaster(['carState', 'carControl', 'controlsState', 'selfdriveState', 'modelV2'], poll='modelV2')
   pm = messaging.PubMaster(['longitudinalPlan', 'driverAssistance', 'alertDebug'])
@@ -165,10 +178,14 @@ def main():
     v_ego = max(sm['carState'].vEgo, 0)
 
     if maneuver is not None:
-      accel = maneuver.get_accel(v_ego, sm['carControl'].longActive, sm['carState'].standstill, sm['carState'].cruiseState.standstill)
+      set_speed_low = holds_set_speed and sm['carControl'].longActive and sm['carState'].cruiseState.speed < top_speed
+      accel = maneuver.get_accel(v_ego, sm['carControl'].longActive, sm['carState'].standstill, sm['carState'].cruiseState.standstill,
+                                 set_speed_low)
 
       if maneuver.active:
         alert_msg.alertDebug.alertText1 = f'Maneuver Active: {accel:0.2f} m/s^2'
+      elif set_speed_low:
+        alert_msg.alertDebug.alertText1 = f'Raise set speed above {top_speed * CV.MS_TO_MPH:0.0f} mph ({top_speed * CV.MS_TO_KPH:0.0f} km/h)'
       else:
         alert_msg.alertDebug.alertText1 = f'Setting up to {maneuver.initial_speed * CV.MS_TO_MPH:0.2f} mph'
       alert_msg.alertDebug.alertText2 = f'{maneuver.description}'
