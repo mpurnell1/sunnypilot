@@ -4,6 +4,7 @@ from collections import deque
 
 from openpilot.cereal import log
 from opendbc.car.lateral import FRICTION_THRESHOLD, get_friction
+from opendbc.car.subaru.values import SubaruFlags
 from openpilot.common.constants import ACCELERATION_DUE_TO_GRAVITY
 from openpilot.common.filter_simple import FirstOrderFilter
 from openpilot.selfdrive.controls.lib.latcontrol import LatControl
@@ -34,6 +35,13 @@ KP_INTERP = [250, 120, 65, 30, 11.5, 5.5, 3.5, 2.0, KP]
 # Below 15 m/s only; the road-speed gain is each controller's own.
 KP_INTERP_SUBARU_LOW = [60, 30, 16, 8, 4, 3.8, 3.5, 2.0]
 
+
+def use_subaru_low_kp(CP) -> bool:
+  # 2019-21 Forester (measured) and 2018-19 Outback 3.6R (test for low-speed stick-slip #146, leaving 2.5i untouched)
+  return CP.carFingerprint == "SUBARU_FORESTER" or (
+    CP.carFingerprint == "SUBARU_OUTBACK_PREGLOBAL_2018" and bool(CP.flags & SubaruFlags.ENGINE_H6)
+  )
+
 LP_FILTER_CUTOFF_HZ = 1.2
 JERK_LOOKAHEAD_SECONDS = 0.19
 JERK_GAIN = 0.3
@@ -46,7 +54,7 @@ class LatControlTorque(LatControl):
     self.torque_params = CP.lateralTuning.torque.as_builder()
     self.torque_from_lateral_accel = CI.torque_from_lateral_accel()
     self.lateral_accel_from_torque = CI.lateral_accel_from_torque()
-    kp = KP_INTERP_SUBARU_LOW + [KP] if CP.carFingerprint == "SUBARU_FORESTER" else KP_INTERP
+    kp = KP_INTERP_SUBARU_LOW + [KP] if use_subaru_low_kp(CP) else KP_INTERP
     self.pid = PIDController([INTERP_SPEEDS, kp], KI, rate=1/self.dt)
     self.update_limits()
     self.steering_angle_deadzone_deg = self.torque_params.steeringAngleDeadzoneDeg

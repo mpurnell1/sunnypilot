@@ -1,7 +1,7 @@
 from openpilot.common.test import OpenpilotTestCase
 
 from opendbc.car.car_helpers import interfaces
-from opendbc.car.subaru.values import CAR as SUBARU
+from opendbc.car.subaru.values import CAR as SUBARU, SubaruFlags
 from opendbc.car.toyota.values import CAR as TOYOTA
 from openpilot.common.realtime import DT_CTRL
 from openpilot.selfdrive.car.helpers import convert_to_capnp
@@ -19,9 +19,10 @@ class TestSubaruTorqueGains(OpenpilotTestCase):
 
   CONTROLLERS = (LatControlTorque, LatControlTorqueV0)
 
-  def _controller(self, car_name, cls):
+  def _controller(self, car_name, cls, extra_flags=0):
     CarInterface = interfaces[car_name]
     CP = CarInterface.get_non_essential_params(car_name)
+    CP.flags |= extra_flags
     CP_SP = CarInterface.get_non_essential_params_sp(CP, car_name)
     CI = CarInterface(CP, CP_SP)
     sunnypilot_interfaces.setup_interfaces(CI)
@@ -32,14 +33,16 @@ class TestSubaruTorqueGains(OpenpilotTestCase):
       CP.lateralTuning.torque.friction = 0.1
     return cls(CP.as_reader(), convert_to_capnp(CP_SP).as_reader(), CI, DT_CTRL)
 
-  def test_forester_low_speed_gains_in_both_controllers(self):
-    for cls in self.CONTROLLERS:
-      speeds, gains = self._controller(SUBARU.SUBARU_FORESTER, cls).pid._k_p
-      assert list(gains) == KP_INTERP_SUBARU_LOW + [KP_LAST[cls]], cls.__module__
-      assert speeds[-1] == 30
+  def test_forester_and_outback_h6_low_speed_gains_in_both_controllers(self):
+    for car, extra_flags in ((SUBARU.SUBARU_FORESTER, 0),
+                             (SUBARU.SUBARU_OUTBACK_PREGLOBAL_2018, SubaruFlags.ENGINE_H6.value)):
+      for cls in self.CONTROLLERS:
+        speeds, gains = self._controller(car, cls, extra_flags).pid._k_p
+        assert list(gains) == KP_INTERP_SUBARU_LOW + [KP_LAST[cls]], (car, cls.__module__)
+        assert speeds[-1] == 30
 
   def test_other_cars_keep_the_stock_gains(self):
-    for car in (TOYOTA.TOYOTA_RAV4, SUBARU.SUBARU_OUTBACK):
+    for car in (TOYOTA.TOYOTA_RAV4, SUBARU.SUBARU_OUTBACK, SUBARU.SUBARU_OUTBACK_PREGLOBAL_2018):
       for cls in self.CONTROLLERS:
         gains = self._controller(car, cls).pid._k_p[1]
         assert list(gains) == KP_INTERP[:-1] + [KP_LAST[cls]], (car, cls.__module__)
