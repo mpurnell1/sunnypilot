@@ -28,14 +28,16 @@ A_FORCE_DECEL_MIN = -1.2  # unresponsive driver, soft disable
 # settling near -0.65 m/s^2 for a 5 mph reduction, which is the speed error over about 3.5 s
 # (~/projects/docs/subaru-forester-long-gains.md). Only the cruise deceleration is slowed: acceleration,
 # the floor, lead braking and the forced deceleration for an unresponsive driver keep their own paths.
+# Gated to SUBARU_FORESTER until verified on other platforms.
 A_CRUISE_DECEL_TAU = 3.5  # s
+A_CRUISE_DECEL_TAU_CARS = ("SUBARU_FORESTER",)
 CONTROL_N_T_IDX = ModelConstants.T_IDXS[:CONTROL_N]
 
 
-def get_cruise_accel(v_cruise, v_ego, a_cruise_prev, a_target_prev, dt, a_min=A_CRUISE_MIN):
+def get_cruise_accel(v_cruise, v_ego, a_cruise_prev, a_target_prev, dt, a_min=A_CRUISE_MIN, decel_tau=1.0):
   v_error = v_cruise - v_ego
-  if v_error < 0. and a_min == A_CRUISE_MIN:
-    v_error /= A_CRUISE_DECEL_TAU
+  if v_error < 0. and a_min == A_CRUISE_MIN and decel_tau > 1.0:
+    v_error /= decel_tau
   target_accel = np.clip(v_error, a_min, ACCEL_MAX)
   j_cruise = np.interp(v_ego, J_CRUISE_BP, J_CRUISE_VALS)
   target_accel = float(np.clip(target_accel, min(a_cruise_prev, a_target_prev) - j_cruise * dt, a_cruise_prev + j_cruise * dt))
@@ -127,7 +129,8 @@ class LongitudinalPlanner(LongitudinalPlannerSP):
     output_a_target_e2e = sm['modelV2'].action.desiredAcceleration + curve_offset
     output_should_stop_e2e = sm['modelV2'].action.shouldStop
 
-    self.a_cruise = get_cruise_accel(v_cruise, self.v_desired_filter.x, self.a_cruise, prev_output_a_target, self.dt, a_cruise_min)
+    decel_tau = A_CRUISE_DECEL_TAU if self.CP.carFingerprint in A_CRUISE_DECEL_TAU_CARS else 1.0
+    self.a_cruise = get_cruise_accel(v_cruise, self.v_desired_filter.x, self.a_cruise, prev_output_a_target, self.dt, a_cruise_min, decel_tau)
     cruise_should_stop = should_stop(v_ego, self.a_cruise)
 
     output_a_target_e2e = self.accel_boost.update(sm, output_a_target_e2e, curve_offset)
