@@ -7,7 +7,7 @@ from opendbc.car.lateral import get_friction
 from openpilot.common.constants import ACCELERATION_DUE_TO_GRAVITY
 from openpilot.common.filter_simple import FirstOrderFilter
 from openpilot.selfdrive.controls.lib.latcontrol import LatControl
-from openpilot.selfdrive.controls.lib.latcontrol_torque import KP_INTERP_SUBARU_LOW
+from openpilot.selfdrive.controls.lib.latcontrol_torque import KP_INTERP_SUBARU_LOW, use_subaru_low_kp
 from openpilot.common.pid import PIDController
 
 from openpilot.sunnypilot.selfdrive.controls.lib.latcontrol_torque_ext import LatControlTorqueExt
@@ -41,7 +41,7 @@ class LatControlTorque(LatControl):
     self.torque_params = CP.lateralTuning.torque.as_builder()
     self.torque_from_lateral_accel = CI.torque_from_lateral_accel()
     self.lateral_accel_from_torque = CI.lateral_accel_from_torque()
-    kp = KP_INTERP_SUBARU_LOW + [KP] if CP.carFingerprint == "SUBARU_FORESTER" else KP_INTERP
+    kp = KP_INTERP_SUBARU_LOW + [KP] if use_subaru_low_kp(CP) else KP_INTERP
     self.pid = PIDController([INTERP_SPEEDS, kp], KI, KD, rate=1/self.dt)
     self.update_limits()
     self.steering_angle_deadzone_deg = self.torque_params.steeringAngleDeadzoneDeg
