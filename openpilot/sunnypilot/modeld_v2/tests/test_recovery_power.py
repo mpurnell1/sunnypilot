@@ -23,7 +23,7 @@ class TestRecoveryPower(OpenpilotTestCase):
       LONG_SMOOTH_SECONDS=0.3,
       LAT_SMOOTH_SECONDS=0.1,
       MIN_LAT_CONTROL_SPEED=0.3,
-      angle_control=False,
+      lat_smooth_enabled=False,
       mlsim=True,
       generation=12,
       constants=MockStruct(T_IDXS=np.arange(100), DESIRE_LEN=8)

@@ -12,7 +12,7 @@ from openpilot.common.swaglog import cloudlog
 
 from opendbc.car.car_helpers import interfaces
 from opendbc.car.vehicle_model import VehicleModel
-from openpilot.selfdrive.controls.lib.drive_helpers import clip_curvature, lat_smooth_seconds
+from openpilot.selfdrive.controls.lib.drive_helpers import LAT_SMOOTH_CARS, clip_curvature, lat_smooth_seconds
 from openpilot.selfdrive.controls.lib.latcontrol import LatControl
 from openpilot.selfdrive.controls.lib.latcontrol_pid import LatControlPID
 from openpilot.selfdrive.controls.lib.latcontrol_angle import LatControlAngle, STEER_ANGLE_SATURATION_THRESHOLD
@@ -145,8 +145,8 @@ class Controls(ControlsExt):
     else:
       new_desired_curvature = model_v2.action.desiredCurvature if CC.latActive else self.curvature
     self.desired_curvature, curvature_limited = clip_curvature(CS.vEgo, self.desired_curvature, new_desired_curvature, lp.roll)
-    angle_control = self.CP.steerControlType == car.CarParams.SteerControlType.angle
-    lat_delay = self.sm["lateralDelay"].lateralDelay + lat_smooth_seconds(CS.vEgo, LAT_SMOOTH_SECONDS, angle_control)
+    lat_smooth_enabled = self.CP.carFingerprint in LAT_SMOOTH_CARS
+    lat_delay = self.sm["lateralDelay"].lateralDelay + lat_smooth_seconds(CS.vEgo, LAT_SMOOTH_SECONDS, lat_smooth_enabled)
 
     actuators.curvature = self.desired_curvature
     steer, lateral_output, lac_log = self.LaC.update(CC.latActive, CS, self.VM, lp,
