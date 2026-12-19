@@ -226,6 +226,22 @@ class TestLateralMismatchCounter(OpenpilotTestCase):
       mads.data_sample()
     assert mads.lateral_mismatch_counter == 200
 
+  def test_triggers_mismatch_event_at_180ms(self, mocker):
+    mads, sd = make_mads(mocker, MadsSteeringModeOnBrake.PAUSE)
+    mads.enabled = True
+    mads.active = True
+    sd.sm['pandaStates'] = [make_panda_state(mocker, False)]
+    cs = make_car_state(v_ego=10.0)
+
+    for _ in range(17):
+      mads.data_sample()
+    mads.update_events(cs)
+    assert not sd.events_sp.has(EventNameSP.controlsMismatchLateral)
+
+    mads.data_sample()
+    mads.update_events(cs)
+    assert sd.events_sp.has(EventNameSP.controlsMismatchLateral)
+
 
 # brand restrictions
 
