@@ -35,7 +35,7 @@ from openpilot.common.realtime import config_realtime_process, DT_MDL
 from openpilot.common.transformations.camera import DEVICE_CAMERAS
 from openpilot.common.transformations.model import get_warp_matrix
 from openpilot.selfdrive.controls.lib.desire_helper import DesireHelper
-from openpilot.selfdrive.controls.lib.drive_helpers import get_accel_from_plan, lat_smooth_seconds, smooth_value
+from openpilot.selfdrive.controls.lib.drive_helpers import LAT_SMOOTH_CARS, get_accel_from_plan, lat_smooth_seconds, smooth_value
 from openpilot.selfdrive.modeld.modeld import ChestnutGpuState
 
 from openpilot.sunnypilot.modeld_v2.fill_model_msg import fill_model_msg, fill_pose_msg, PublishState, get_curvature_from_output
@@ -104,7 +104,7 @@ class ModelState(ModelStateBase):
     self.LAT_SMOOTH_SECONDS = float(overrides.get('lat', ".0"))
     self.LONG_SMOOTH_SECONDS = float(overrides.get('long', ".0"))
     self.MIN_LAT_CONTROL_SPEED = 0.3
-    self.angle_control = False
+    self.lat_smooth_enabled = False
     self.PLANPLUS_CONTROL: float = 1.0
     self.chestnut = chestnut
 
@@ -255,7 +255,7 @@ class ModelState(ModelStateBase):
 
     if self.generation is not None and self.generation >= 10: # smooth curvature for post FOF models
       if v_ego > self.MIN_LAT_CONTROL_SPEED:
-        tau = lat_smooth_seconds(v_ego, self.LAT_SMOOTH_SECONDS, self.angle_control)
+        tau = lat_smooth_seconds(v_ego, self.LAT_SMOOTH_SECONDS, self.lat_smooth_enabled)
         desired_curvature = smooth_value(desired_curvature, prev_action.desiredCurvature, tau)
       else:
         desired_curvature = prev_action.desiredCurvature
@@ -373,7 +373,7 @@ def main(demo=False):
   cloudlog.info("modeld got CarParams: %s", CP.brand)
   for m in (model, small_model):
     if m is not None:
-      m.angle_control = CP.steerControlType == car.CarParams.SteerControlType.angle
+      m.lat_smooth_enabled = CP.carFingerprint in LAT_SMOOTH_CARS
 
   # TODO Move smooth seconds to action function
   long_delay = CP.longitudinalActuatorDelay + model.LONG_SMOOTH_SECONDS
@@ -431,7 +431,7 @@ def main(demo=False):
       model.PLANPLUS_CONTROL = params.get("PlanplusControl", return_default=True)
       camera_offset_helper.load_offset(params)
       blendful_enabled = params.get_bool("Blendful")
-    lat_delay = model.lat_delay + lat_smooth_seconds(v_ego, model.LAT_SMOOTH_SECONDS, model.angle_control)
+    lat_delay = model.lat_delay + lat_smooth_seconds(v_ego, model.LAT_SMOOTH_SECONDS, model.lat_smooth_enabled)
     if sm.updated["extrinsicsCalibration"] and sm.seen['narrowRoadCameraState'] and sm.seen['deviceState']:
       device_from_calib_euler = np.array(sm["extrinsicsCalibration"].rpyCalib, dtype=np.float32)
       dc = DEVICE_CAMERAS[(str(sm['deviceState'].deviceType), str(sm['narrowRoadCameraState'].sensor))]
