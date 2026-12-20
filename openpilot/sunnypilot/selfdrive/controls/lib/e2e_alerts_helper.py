@@ -13,6 +13,7 @@ from openpilot.sunnypilot import PARAMS_UPDATE_PERIOD
 from openpilot.sunnypilot.selfdrive.selfdrived.events import EventsSP
 
 GREEN_LIGHT_X_THRESHOLD = 30
+GREEN_LIGHT_ARM_X_THRESHOLD = 20
 LEAD_DEPART_DIST_THRESHOLD = 1.0
 TRIGGER_TIMER_THRESHOLD = 0.3
 
@@ -45,6 +46,7 @@ class E2EAlertsHelper:
     self.allowed = False
     self.last_allowed = False
     self.has_lead = False
+    self.green_light_stopped_path = False
 
     self.lead_depart_arm_timer = 0
     self.lead_depart_confirmed_lead = False
@@ -60,7 +62,7 @@ class E2EAlertsHelper:
     CC = sm['carControl']
 
     model_x = sm['modelV2'].position.x
-    max_idx = len(model_x) - 1
+    model_x_end = model_x[-1] if len(model_x) > 0 else 0.0
     self.has_lead = sm['radarState'].leadOne.present
     lead_dRel = sm['radarState'].leadOne.dRel
 
@@ -72,11 +74,12 @@ class E2EAlertsHelper:
     recent_moving = self.last_moving_frame == -1 or (self.frame - self.last_moving_frame) * DT_MDL < 2.0
 
     self.allowed = not moving and not CS.gasPressed and not CC.enabled and not recent_moving
+    self.green_light_stopped_path = model_x_end < GREEN_LIGHT_ARM_X_THRESHOLD
 
     # Green Light Alert
     green_light_trigger = False
     if self.green_light_state == E2EStates.ARMED:
-      if model_x[max_idx] > GREEN_LIGHT_X_THRESHOLD:
+      if not self.has_lead and model_x_end > GREEN_LIGHT_X_THRESHOLD:
         self.green_light_trigger_timer += 1
       else:
         self.green_light_trigger_timer = 0
@@ -123,24 +126,21 @@ class E2EAlertsHelper:
     return green_light_trigger, lead_depart_trigger
 
   @staticmethod
-  def update_state_machine(state: int, enabled: bool, allowed: bool, triggered: bool) -> tuple[int, bool]:
-    if state != E2EStates.INACTIVE:
-      if not allowed or not enabled:
-        state = E2EStates.INACTIVE
+  def update_state_machine(state: int, enabled: bool, allowed: bool, can_arm: bool, can_hold: bool, triggered: bool) -> tuple[int, bool]:
+    if not allowed or not enabled:
+      return E2EStates.INACTIVE, False
 
-      else:
-        if state == E2EStates.ARMED:
-          if triggered:
-            state = E2EStates.CONSUMED
+    if state == E2EStates.INACTIVE:
+      return (E2EStates.ARMED, False) if can_arm else (E2EStates.INACTIVE, False)
 
-        elif state == E2EStates.CONSUMED:
-          pass
+    if state == E2EStates.ARMED:
+      if not can_hold:
+        return E2EStates.INACTIVE, False
+      if triggered:
+        return E2EStates.CONSUMED, True
+      return E2EStates.ARMED, False
 
-    elif state == E2EStates.INACTIVE:
-      if allowed and enabled:
-        state = E2EStates.ARMED
-
-    return state, triggered
+    return E2EStates.CONSUMED, False
 
   def update(self, sm: messaging.SubMaster, events_sp: EventsSP) -> None:
     self._read_params()
@@ -153,14 +153,18 @@ class E2EAlertsHelper:
     self.green_light_state, self.green_light_alert = self.update_state_machine(
       self.green_light_state,
       self.green_light_alert_enabled,
-      self.allowed and not self.has_lead,
+      self.allowed,
+      not self.has_lead and self.green_light_stopped_path,
+      not self.has_lead,
       green_light_trigger
     )
 
     self.lead_depart_state, self.lead_depart_alert = self.update_state_machine(
       self.lead_depart_state,
       self.lead_depart_alert_enabled,
-      self.allowed and self.lead_depart_armed,
+      self.allowed,
+      self.lead_depart_armed,
+      self.lead_depart_armed,
       lead_depart_trigger
     )
 
