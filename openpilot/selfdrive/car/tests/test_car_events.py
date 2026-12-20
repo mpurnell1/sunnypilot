@@ -57,3 +57,11 @@ class TestSubaruHighAngleCut(OpenpilotTestCase):
                                                           flags=SubaruFlags.LKAS_ANGLE.value))
     self._drive(car_state(), UNPRESSED_FRAMES)
     assert self._drive(car_state(steerFaultTemporary=True, steeringTorque=LIGHT_HAND_TORQUE), 1) == {EventName.steerTempUnavailable}
+
+  def test_fast_unwind_hand_on_quiet(self):
+    self._drive(car_state(steerFaultTemporary=True, steeringPressed=True, steeringTorque=200.), 10)
+    assert self._drive(car_state(steerFaultTemporary=True, steeringAngleDeg=10., steeringPressed=True, steeringTorque=200.), 5) == set()
+
+  def test_fast_unwind_hand_off_alerts(self):
+    self._drive(car_state(steerFaultTemporary=True, steeringTorque=LIGHT_HAND_TORQUE), 10)
+    assert self._drive(car_state(steerFaultTemporary=True, steeringAngleDeg=10., steeringPressed=False), 1) == {EventName.steerTempUnavailableSilent}
