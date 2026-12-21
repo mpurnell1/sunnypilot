@@ -285,7 +285,7 @@ class TestSubaruBridgeMonitor(unittest.TestCase):
   def test_fw_build_extraction(self):
     self.assertEqual(get_fw_build_from_firmware(self.tmp.name), 0xBEEF)
     bundled_build = get_fw_build_from_firmware(FW_PATH)
-    self.assertIsNotNone(bundled_build)
+    assert bundled_build is not None
     self.assertGreater(bundled_build, 0)
 
   def test_can_outdated_build_triggers_update_available_and_clears_on_flash(self):
