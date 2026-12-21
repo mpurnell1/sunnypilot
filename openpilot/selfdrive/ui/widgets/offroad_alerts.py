@@ -242,7 +242,8 @@ class OffroadAlert(AbstractAlert):
         elif bridge_snap.state == "flashing":
           text = tr("Flashing Subaru Bridge Red Panda. Do not unplug USB.")
         elif bridge_snap.state == "error":
-          text = tr("Subaru Bridge Red Panda flash failed. Tap Retry Flash to try again.")
+          detail = f" ({bridge_snap.error})" if bridge_snap.error else ""
+          text = tr("Subaru Bridge Red Panda flash failed. Tap Retry Flash to try again.") + detail
         elif bridge_snap.state == "update_available":
           text = tr("Subaru Bridge Red Panda update available. Plug Red Panda into comma USB-C to update.")
       else:
