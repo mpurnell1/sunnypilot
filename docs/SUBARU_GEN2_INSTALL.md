@@ -12,7 +12,7 @@ Supported platforms:
 - An external **Red Panda** (STM32H7, e.g. from Konik).
 - A **second** Subaru B or Subaru D v1 (26-pin) harness + harness box, pin-swapped using the table below so the powertrain CAN bus crosses the relay instead of the steering bus.
 - A **short full-pin USB-C to USB-C cable** (USB 3.1 / 3.2 Gen 2 or comma OBD-C cable, NOT a USB 2.0 charge cable) to connect the swapped v1 harness box's USB-C port to the Red Panda's **USB-C port**.
-- A **USB-A to USB-C data cable** to connect the Red Panda's **USB-A port** to the comma's open USB-C port during flashing (note: Konik's Red Panda page lists a USB-A to USB-A 2.0 cable in the box, so if yours does not include USB-A to USB-C you will need a USB-A to USB-C data cable or a USB-A-to-C adapter).
+- A **USB-A to USB-C data cable** to connect the Red Panda's **USB-A port** to the comma's open USB-C port during flashing.
 
 ## 2. Red Panda Ports (USB-C vs USB-A)
 
@@ -64,7 +64,8 @@ Why this order is required:
 - The comma's stock harness sits on the car side of the Red Panda so the comma intercepts steering on Bus 0 while tapping the car-side powertrain bus on Bus 1, where both pandas communicate over CAN (`0x223`-`0x227`, `0x229`, `0x22E`, `0x22F`).
 - No USB cable between the comma and the Red Panda is needed while driving.
 
-Optional tip for future updates: if you want to avoid pulling mirror trim later, you can leave a USB-A to USB-C cable plugged into the Red Panda's **USB-A port** with the free USB-C end tucked behind the headliner, and only plug that free end into the comma's second USB-C port when offroad to flash an update.
+> [!NOTE]
+> **Optional tip for future updates:** If you are tucking the Red Panda behind the mirror trim or headliner, you can leave a USB-A to USB-C cable plugged into the Red Panda's **USB-A port** with the free USB-C end accessible, and only plug it into the comma's second USB-C port when offroad to flash an update. Reflashing should be rare once everything is dialed in, though it may be required occasionally during early development.
 
 ## 5. Software Branch
 
@@ -82,27 +83,34 @@ Make sure the comma has booted once in the car (or select your Subaru model unde
 4. Within a few seconds, an alert appears in the comma's offroad notifications:
    - **New / stock Red Panda**: prompts to flash the Subaru bridge firmware.
    - **Outdated bridge firmware**: prompts to update the Subaru bridge firmware.
-   - If the Red Panda already runs the current `SUBARU-BRIDGE-v1-XXXX` build, no prompt appears.
-5. Tap the prompt to flash and wait for it to report success (about 10 to 20 seconds). Do not unplug during flashing.
+   - If the Red Panda is already running the latest bridge firmware, no prompt appears.
+5. Tap the prompt to flash and wait about 10 to 20 seconds without unplugging USB (see [LED Status](#7-verifying-operation-and-led-status) below for all states):
+   - **Flashing in progress**: comma alert says flashing is in progress; Red Panda LED shows solid green with red flickering while writing (it may go dark briefly during first-time bootstub recovery).
+   - **Flashing complete**: comma alert clears automatically; Red Panda reboots and switches to a **slow blue blink**.
+   - **Flashing failed**: comma displays a failure alert with the error reason and a **Retry Flash** option; Red Panda stays in bootstub (solid green/red) or its previous firmware instead of blinking slow blue.
 6. Unplug the USB-A to USB-C cable from the comma's second port, reconnect the full-pin USB-C to USB-C (OBD-C) cable between the v1 harness box and the Red Panda's **USB-C port**, and start the car.
 
 ## 7. Verifying Operation and LED Status
 
-When powered from the v1 harness box, the Red Panda LED shows its state:
-- **Slow blue blink**: booted, passive mode (v1 box relay physically closed, stock pass-through; waiting for openpilot heartbeat `0x22E`).
+When powered, the Red Panda LED shows its state:
+- **Solid green + red flicker**: flashing in progress (bootstub/flasher active).
+- **Slow blue blink**: booted in passive bridge mode (v1 box relay physically closed, stock pass-through; waiting for openpilot heartbeat `0x22E`).
 - **Solid green**: active bridge mode (relay open, openpilot longitudinal armed and heartbeats healthy).
 - **Red**: fault or safety latch (heartbeat timeout, watchdog reset, or local AEB pass-through latched). Any heartbeat or echo loss fails the relay closed to stock wiring within 250 ms.
 
-First drive checklist:
+### First Drive Checklist
 1. Key on with openpilot longitudinal disabled first: confirm no EyeSight or dashboard warnings, and steering + stock ACC work normally.
-2. Enable **openpilot Longitudinal Control (Alpha)** in Settings, key-cycle the car, and verify the car fingerprints with both steering and longitudinal available and no EyeSight faults.
-3. Verify the Red Panda LED switches from slow blue blink to solid green while engaged and drops back cleanly when disengaged or keyed off.
+2. Enable **openpilot Longitudinal Control (Alpha)** in Settings, key-cycle the car, and verify on the comma that your car fingerprints with both steering and longitudinal available and no EyeSight faults.
+3. *(Optional, if the Red Panda is mounted where you can see the LED)* Confirm the LED switches from slow blue blink to solid green once active and drops back cleanly when disengaged or keyed off. If the Red Panda is tucked out of sight behind trim, openpilot showing longitudinal available and engaging cleanly without EyeSight warnings confirms the bridge is working.
 
 ## 8. Troubleshooting
 
 - **No flash prompt when plugged into the comma**:
   - Confirm you are using the Red Panda's **USB-A port** (not its USB-C port) into the comma's second USB-C port, with a **data-capable** USB-A to USB-C cable.
   - Confirm the comma is **offroad** (ignition off) and on `mpurnell1/subaru-gen2-long` (or `subaru-gen2-long-aeb`) with a Subaru fingerprint or manual vehicle selection.
+- **Flash failed alert on comma**:
+  - Note the error message shown in the comma alert, unplug and replug the USB-A to USB-C cable, and tap **Retry Flash**.
+  - If it still fails, share the error text (or logs from the device) so we can diagnose it.
 - **Red Panda LED stays dark or car falls back to stock ACC**:
   - Confirm the cable between the v1 harness box and the Red Panda's **USB-C port** is a **full-pin USB-C 3.1/3.2 Gen 2 (or comma OBD-C) cable**, not a USB 2.0 cable.
   - Confirm the series order: **Camera -> Swapped v1 Harness/Box (Red Panda) -> Stock comma Harness/Box (comma) -> Car**. Reversing the two harnesses breaks Bus-1 communication.
