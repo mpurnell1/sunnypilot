@@ -65,7 +65,7 @@ Why this order is required:
 - No USB cable between the comma and the Red Panda is needed while driving.
 
 > [!NOTE]
-> **Optional tip for future updates:** If you are tucking the Red Panda behind the mirror trim or headliner, you can leave a USB-A to USB-C cable plugged into the Red Panda's **USB-A port** with the free USB-C end accessible, and only plug it into the comma's second USB-C port when offroad to flash an update. Reflashing should be rare once everything is dialed in, though it may be required occasionally during early development.
+> **Optional tip for future updates:** If you are tucking the Red Panda inside the overhead console (sunglasses holder / dome light assembly), you can leave a USB-A to USB-C cable plugged into the Red Panda's **USB-A port** with the free USB-C end accessible, and only plug it into the comma's second USB-C port when offroad to flash an update. Reflashing should be rare once everything is dialed in, though it may be required occasionally during early development.
 
 ## 5. Software Branch
 
@@ -101,7 +101,7 @@ When powered, the Red Panda LED shows its state:
 ### First Drive Checklist
 1. Key on with openpilot longitudinal disabled first: confirm no EyeSight or dashboard warnings, and steering + stock ACC work normally.
 2. Enable **openpilot Longitudinal Control (Alpha)** in Settings, key-cycle the car, and verify on the comma that your car fingerprints with both steering and longitudinal available and no EyeSight faults.
-3. *(Optional, if the Red Panda is mounted where you can see the LED)* Confirm the LED switches from slow blue blink to solid green once active and drops back cleanly when disengaged or keyed off. If the Red Panda is tucked out of sight behind trim, openpilot showing longitudinal available and engaging cleanly without EyeSight warnings confirms the bridge is working.
+3. *(Optional, if the Red Panda is mounted where you can see the LED)* Confirm the LED switches from slow blue blink to solid green once active and drops back cleanly when disengaged or keyed off. If the Red Panda is tucked out of sight in the overhead console, openpilot showing longitudinal available and engaging cleanly without EyeSight warnings confirms the bridge is working.
 
 ## 8. Troubleshooting
 
