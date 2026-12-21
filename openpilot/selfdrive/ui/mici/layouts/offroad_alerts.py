@@ -372,7 +372,11 @@ class MiciOffroadAlerts(NavScroller):
     if monitor.snapshot().state not in ("needs_flash", "error"):
       return
     icon = gui_app.texture("icons_mici/settings/device/update.png", 64, 64)
-    gui_app.push_widget(BigConfirmationDialog("slide to\nflash panda", icon, monitor.start_flash, exit_on_confirm=True, red=False))
+
+    def flash() -> None:
+      monitor.start_flash()
+
+    gui_app.push_widget(BigConfirmationDialog("slide to\nflash panda", icon, flash, exit_on_confirm=True, red=False))
 
   def _params_worker(self):
     drop_realtime()
@@ -449,7 +453,7 @@ class MiciOffroadAlerts(NavScroller):
 
   def _refresh_subaru_bridge(self):
     snap = get_bridge_monitor().snapshot()
-    state_key = (snap.state, snap.error)
+    state_key = (snap.state, snap.error_msg)
     if state_key == self._subaru_bridge_state:
       return
     self._subaru_bridge_state = state_key
@@ -463,7 +467,7 @@ class MiciOffroadAlerts(NavScroller):
     elif snap.state == "flashing":
       text = tr("Flashing Red Panda. Do not unplug USB.")
     elif snap.state == "error":
-      detail = f" ({snap.error})" if snap.error else ""
+      detail = f" ({snap.error_msg})" if snap.error_msg else ""
       text = tr("Red Panda flash failed. Tap to retry.") + detail
     elif snap.state == "update_available":
       text = tr("Bridge Red Panda update available. Plug Red Panda into USB to update.")
