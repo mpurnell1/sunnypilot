@@ -100,8 +100,9 @@ When powered, the Red Panda LED shows its state:
 
 ### First Drive Checklist
 1. Key on with openpilot longitudinal disabled first: confirm no EyeSight or dashboard warnings, and steering + stock ACC work normally.
-2. Enable **openpilot Longitudinal Control (Alpha)** in Settings, key-cycle the car, and verify on the comma that your car fingerprints with both steering and longitudinal available and no EyeSight faults.
-3. *(Optional, if the Red Panda is mounted where you can see the LED)* Confirm the LED switches from slow blue blink to solid green once active and drops back cleanly when disengaged or keyed off. If the Red Panda is tucked out of sight in the overhead console, openpilot showing longitudinal available and engaging cleanly without EyeSight warnings confirms the bridge is working.
+2. Open Settings and confirm **openpilot Longitudinal Control (Alpha)** appears and can be enabled. That toggle showing up is your confirmation that the Red Panda flashed properly, is wired in the right order, and is talking to the comma over CAN.
+3. Enable **openpilot Longitudinal Control (Alpha)**, key-cycle the car, and verify both steering and longitudinal engage cleanly with no EyeSight warnings.
+4. *(Optional, if the Red Panda is mounted where you can see the LED)* Confirm the LED switches from slow blue blink to solid green once active and drops back cleanly when disengaged or keyed off.
 
 ## 8. Troubleshooting
 
