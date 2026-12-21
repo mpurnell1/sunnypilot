@@ -111,7 +111,7 @@ class AbstractAlert(Widget, ABC):
 
     self._subaru_bridge_state = "idle"
     self.flash_subaru_bridge_btn = ActionButton(self._subaru_bridge_btn_text, style=ButtonStyle.DARK, min_width=600)
-    self.flash_subaru_bridge_btn.set_click_callback(lambda: get_bridge_monitor().start_flash())
+    self.flash_subaru_bridge_btn.set_click_callback(self._flash_subaru_bridge)
 
     self.reboot_btn = ActionButton(lambda: tr("Reboot and Update"), min_width=600)
     self.reboot_btn.set_click_callback(lambda: HARDWARE.reboot())
@@ -120,6 +120,9 @@ class AbstractAlert(Widget, ABC):
     self.content_rect = rl.Rectangle(0, 0, 0, 0)
     self.scroll_panel_rect = rl.Rectangle(0, 0, 0, 0)
     self.scroll_panel = GuiScrollPanel()
+
+  def _flash_subaru_bridge(self) -> None:
+    get_bridge_monitor().start_flash()
 
   def _subaru_bridge_btn_text(self) -> str:
     if self._subaru_bridge_state == "flashing":
@@ -242,7 +245,7 @@ class OffroadAlert(AbstractAlert):
         elif bridge_snap.state == "flashing":
           text = tr("Flashing Subaru Bridge Red Panda. Do not unplug USB.")
         elif bridge_snap.state == "error":
-          detail = f" ({bridge_snap.error})" if bridge_snap.error else ""
+          detail = f" ({bridge_snap.error_msg})" if bridge_snap.error_msg else ""
           text = tr("Subaru Bridge Red Panda flash failed. Tap Retry Flash to try again.") + detail
         elif bridge_snap.state == "update_available":
           text = tr("Subaru Bridge Red Panda update available. Plug Red Panda into comma USB-C to update.")
