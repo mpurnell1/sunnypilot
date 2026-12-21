@@ -10,8 +10,8 @@ Supported platforms:
 
 - Your comma 3X or comma 4 and its **stock** Subaru B or Subaru D harness + harness box (if you previously pin-swapped your original harness for longitudinal-only testing, restore it to stock pinout first).
 - An external **Red Panda** (STM32H7, e.g. from Konik).
-- A **second** Subaru B or Subaru D v1 (26-pin) harness + harness box, pin-swapped using the table below so the powertrain CAN bus crosses the relay instead of the steering bus.
-- A **short full-pin USB-C to USB-C cable** (USB 3.1 / 3.2 Gen 2 or comma OBD-C cable, NOT a USB 2.0 charge cable) to connect the swapped v1 harness box's USB-C port to the Red Panda's **USB-C port**.
+- A **second** Subaru B or Subaru D harness + harness box (for example, Konik's Subaru B or Subaru D harness, which uses the 26-pin v1 harness-box connector), pin-swapped using the table below so the powertrain CAN bus crosses the relay instead of the steering bus.
+- A **short (0.5 to 1.5 ft) full-pin USB-C to USB-C cable**: either a comma OBD-C cable or a passive USB 3.1 / 3.2 Gen 2 (or USB4) cable that explicitly lists **video / DisplayPort Alt Mode (4K/8K)** support (NOT a USB 2.0 charging cable or an active cable, which omits the SuperSpeed/SBU1 pins needed for CAN and relay control), to connect the swapped v1 harness box's USB-C port to the Red Panda's **USB-C port**.
 - A **USB-A to USB-C data cable** to connect the Red Panda's **USB-A port** to the comma's open USB-C port during flashing.
 
 ## 2. Red Panda Ports (USB-C vs USB-A)
@@ -20,7 +20,7 @@ The two ports on the Red Panda serve completely different purposes and are **not
 
 | Red Panda Port | Purpose | Connects To | Cable Required |
 |---|---|---|---|
-| **USB-C** (OBD-C) | Car CAN buses, relay control (SBU1), 12V power, ignition | **Swapped v1 harness box** USB-C port | Full-pin USB-C to USB-C (USB 3.1/3.2 Gen 2 or comma OBD-C) |
+| **USB-C** (OBD-C) | Car CAN buses, relay control (SBU1), 12V power, ignition | **Swapped v1 harness box** USB-C port | Short passive USB 3.1/3.2 Gen 2 (or USB4) with video/DP Alt Mode, or comma OBD-C |
 | **USB-A** (Host USB 2.0) | Firmware flashing and diagnostics only (unplugged while driving) | **comma's open USB-C port** (offroad only) | USB-A to USB-C data cable |
 
 Do **not** plug the Red Panda's USB-C port into the comma's USB-C port. The Red Panda's USB-C port carries raw vehicle CAN/12V over comma's OBD-C pinout, not standard USB host data.
@@ -30,8 +30,8 @@ Do **not** plug the Red Panda's USB-C port into the comma's USB-C port. The Red 
 ### Original comma harness (car side)
 - Must be in **stock pinout** (reverse any prior pin swap).
 
-### Second v1 harness (camera side, 26-pin Molex 501646-2600)
-Same swap for both Subaru B and Subaru D. Verify your starting wire positions and colors before depinning in case a third-party harness differs from comma's published spec:
+### Second v1 harness (camera side, 26-pin Molex 501646-2600, e.g. Konik Subaru B/D)
+This pin swap is done on the **center connector of the Y** that plugs into the harness box (the same connector position as the 18-pin swap on a comma v3 harness). Do not modify either of the vehicle or camera end plugs. Same swap for both Subaru B and Subaru D. Verify your starting wire positions and colors before depinning in case a third-party harness differs from comma's published spec:
 
 | Swap | Wire | From | Trades with | From |
 |---|---|---|---|---|
