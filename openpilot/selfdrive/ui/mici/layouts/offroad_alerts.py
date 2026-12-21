@@ -299,7 +299,7 @@ class MiciOffroadAlerts(NavScroller):
     self.alert_items: list[AlertItem] = []
     self._notifications: list[dict] = []
     self._notification_items: list[NotificationItem] = []
-    self._subaru_bridge_state: str = "idle"
+    self._subaru_bridge_state: tuple[str, str] = ("idle", "")
 
     # Create empty state label
     self._empty_label = UnifiedLabel(tr("no alerts"), 65, FontWeight.DISPLAY, rl.WHITE,
@@ -449,9 +449,10 @@ class MiciOffroadAlerts(NavScroller):
 
   def _refresh_subaru_bridge(self):
     snap = get_bridge_monitor().snapshot()
-    if snap.state == self._subaru_bridge_state:
+    state_key = (snap.state, snap.error)
+    if state_key == self._subaru_bridge_state:
       return
-    self._subaru_bridge_state = snap.state
+    self._subaru_bridge_state = state_key
 
     alert_data = next((a for a in self.sorted_alerts if a.key == "SubaruBridgeFlash"), None)
     if alert_data is None:
@@ -462,7 +463,8 @@ class MiciOffroadAlerts(NavScroller):
     elif snap.state == "flashing":
       text = tr("Flashing Red Panda. Do not unplug USB.")
     elif snap.state == "error":
-      text = tr("Red Panda flash failed. Tap to retry.")
+      detail = f" ({snap.error})" if snap.error else ""
+      text = tr("Red Panda flash failed. Tap to retry.") + detail
     elif snap.state == "update_available":
       text = tr("Bridge Red Panda update available. Plug Red Panda into USB to update.")
     else:
