@@ -73,7 +73,7 @@ def _default_is_offroad() -> bool:
   if _params_instance is None:
     from openpilot.common.params import Params
     _params_instance = Params()
-  return not _params_instance.get_bool("IsOnroad")
+  return _params_instance.get_bool("IsOffroad")
 
 
 def _default_loggers(
