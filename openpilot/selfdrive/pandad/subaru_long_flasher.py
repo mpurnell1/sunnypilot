@@ -28,7 +28,7 @@ _FW_BUILD_RE = re.compile(rb"SUBARU-BRIDGE-v\d+-([0-9A-Fa-f]{4})\x00")
 def _default_state_path() -> str:
   try:
     from openpilot.common.hardware.hw import Paths
-    return os.path.join(Paths.stats_root(), "subaru_bridge_fw_build")
+    return os.path.join(Paths.comma_home(), "subaru_bridge_fw_build")
   except ImportError:
     return os.path.expanduser("~/.comma/stats/subaru_bridge_fw_build")
 
@@ -73,7 +73,7 @@ def _default_is_offroad() -> bool:
   if _params_instance is None:
     from openpilot.common.params import Params
     _params_instance = Params()
-  return not _params_instance.get_bool("IsOnroad")
+  return _params_instance.get_bool("IsOffroad")
 
 
 def _default_loggers(
