@@ -24,6 +24,7 @@ from openpilot.selfdrive.car.helpers import convert_to_capnp
 
 from openpilot.sunnypilot.mads.helpers import set_alternative_experience, set_car_specific_params
 from openpilot.sunnypilot.selfdrive.car import interfaces as sunnypilot_interfaces
+from openpilot.selfdrive.car.subaru_module_read import read_modules
 from openpilot.sunnypilot.selfdrive.pandad.subaru_long_flasher import record_seen_bridge_fw_build
 
 REPLAY = "REPLAY" in os.environ
@@ -116,6 +117,10 @@ class Car:
       self.RI = interfaces[self.CI.CP.carFingerprint].RadarInterface(self.CI.CP, self.CI.CP_SP)
       self.CP = self.CI.CP
       self.CP_SP = self.CI.CP_SP
+
+      if self.CP.brand == "subaru" and self.params.get_bool("SubaruModuleRead"):
+        read_modules(*self.can_callbacks)
+        self.params.remove("SubaruModuleRead")
 
       # continue onto next fingerprinting step in pandad
       self.params.put_bool("FirmwareQueryDone", True, block=True)

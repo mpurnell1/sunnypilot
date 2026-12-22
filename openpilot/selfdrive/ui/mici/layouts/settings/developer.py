@@ -88,6 +88,11 @@ class DeveloperLayoutMici(NavScroller):
     self._debug_mode_toggle = BigParamControl("ui debug mode", "ShowDebugInfo",
                                               toggle_callback=lambda checked: (gui_app.set_show_touches(checked), gui_app.set_show_fps(checked)),
                                               description="Show touch locations and the UI frame rate.")
+    self._subaru_module_read_toggle = BigParamControl("read subaru modules", "SubaruModuleRead",
+                                                      description="Arm with the car off. Then start the car, keep it in Park and wait " +
+                                                                  "15 seconds before driving. Part and software numbers are read from " +
+                                                                  "the car's modules once as it starts and saved to the drive log. " +
+                                                                  "Turns itself off when done.")
 
     self._scroller.add_widgets([
       self._adb_toggle,
@@ -99,6 +104,7 @@ class DeveloperLayoutMici(NavScroller):
       self._alpha_long_toggle,
       self._debug_mode_toggle,
       self._navigation_toggle,
+      self._subaru_module_read_toggle,
     ])
 
     # Toggle lists
@@ -111,8 +117,9 @@ class DeveloperLayoutMici(NavScroller):
       ("AlphaLongitudinalEnabled", self._alpha_long_toggle),
       ("ShowDebugInfo", self._debug_mode_toggle),
       ("NavigationEnabled", self._navigation_toggle),
+      ("SubaruModuleRead", self._subaru_module_read_toggle),
     )
-    onroad_blocked_toggles = (self._adb_toggle, self._joystick_toggle)
+    onroad_blocked_toggles = (self._adb_toggle, self._joystick_toggle, self._subaru_module_read_toggle)
     release_blocked_toggles = (self._joystick_toggle, self._long_maneuver_toggle, self._lat_maneuver_toggle, self._alpha_long_toggle, self._navigation_toggle)
     engaged_blocked_toggles = (self._long_maneuver_toggle, self._lat_maneuver_toggle, self._alpha_long_toggle)
 
