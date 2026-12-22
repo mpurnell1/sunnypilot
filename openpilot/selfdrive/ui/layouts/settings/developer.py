@@ -25,6 +25,11 @@ DESCRIPTIONS = {
     "Enable this to switch to openpilot longitudinal control. " +
     "Changing this setting will restart openpilot if the car is powered on."
   ),
+  'subaru_module_read': tr_noop(
+    "Arm with the car off. Then start the car, keep it in Park and wait 15 seconds before driving. " +
+    "Part and software numbers are read from the car's modules once as it starts and saved to the drive log. " +
+    "Turns itself off when done."
+  ),
 }
 
 
@@ -90,6 +95,14 @@ class DeveloperLayout(Widget):
     )
     self._on_enable_ui_debug(self._params.get_bool("ShowDebugInfo"))
 
+    self._subaru_module_read_toggle = toggle_item(
+      lambda: tr("Read Subaru Modules"),
+      description=lambda: tr(DESCRIPTIONS["subaru_module_read"]),
+      initial_state=self._params.get_bool("SubaruModuleRead"),
+      callback=lambda state: self._params.put_bool("SubaruModuleRead", state),
+      enabled=ui_state.is_offroad,
+    )
+
     self._scroller = Scroller([
       self._adb_toggle,
       self._ssh_toggle,
@@ -99,6 +112,7 @@ class DeveloperLayout(Widget):
       self._lat_maneuver_toggle,
       self._alpha_long_toggle,
       self._ui_debug_toggle,
+      self._subaru_module_read_toggle,
     ], line_separator=True, spacing=0)
 
     # Toggles should be not available to change in onroad state
@@ -147,6 +161,7 @@ class DeveloperLayout(Widget):
       ("LateralManeuverMode", self._lat_maneuver_toggle),
       ("AlphaLongitudinalEnabled", self._alpha_long_toggle),
       ("ShowDebugInfo", self._ui_debug_toggle),
+      ("SubaruModuleRead", self._subaru_module_read_toggle),
     ):
       item.action_item.set_state(self._params.get_bool(key))
 
