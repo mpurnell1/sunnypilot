@@ -21,6 +21,7 @@ from opendbc.car.interfaces import CarInterfaceBase, RadarInterfaceBase
 from opendbc.safety import ALTERNATIVE_EXPERIENCE
 from openpilot.selfdrive.pandad import can_capnp_to_list, can_list_to_can_capnp
 from openpilot.selfdrive.car.cruise import VCruiseHelper
+from openpilot.selfdrive.car.subaru_module_read import read_modules
 from openpilot.selfdrive.pandad.subaru_long_flasher import record_seen_bridge_fw_build
 
 REPLAY = "REPLAY" in os.environ
@@ -103,6 +104,10 @@ class Car:
       self.CI = get_car(*self.can_callbacks, obd_callback(self.params), alpha_long_allowed, is_release, cached_params)
       self.RI = interfaces[self.CI.CP.carFingerprint].RadarInterface(self.CI.CP)
       self.CP = self.CI.CP
+
+      if self.CP.brand == "subaru" and self.params.get_bool("SubaruModuleRead"):
+        read_modules(*self.can_callbacks)
+        self.params.remove("SubaruModuleRead")
 
       # continue onto next fingerprinting step in pandad
       self.params.put_bool("FirmwareQueryDone", True, block=True)
