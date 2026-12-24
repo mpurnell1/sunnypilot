@@ -23,7 +23,7 @@ from openpilot.system.ui.widgets.label import UnifiedLabel
 from openpilot.system.ui.widgets.scroller import NavScroller
 from openpilot.system.ui.lib.application import gui_app, FontWeight, TextAlignment, TextAlignmentVertical
 from openpilot.system.ui.lib.multilang import tr
-from openpilot.sunnypilot.selfdrive.pandad.subaru_long_flasher import get_bridge_monitor
+from openpilot.sunnypilot.selfdrive.pandad.subaru_long_flasher import get_red_panda_monitor
 
 REFRESH_INTERVAL = 5.0  # seconds
 
@@ -299,7 +299,7 @@ class MiciOffroadAlerts(NavScroller):
     self.alert_items: list[AlertItem] = []
     self._notifications: list[dict] = []
     self._notification_items: list[NotificationItem] = []
-    self._subaru_bridge_state: tuple[str, str] = ("idle", "")
+    self._subaru_red_panda_state: tuple[str, str] = ("idle", "")
 
     # Create empty state label
     self._empty_label = UnifiedLabel(tr("no alerts"), 65, FontWeight.DISPLAY, rl.WHITE,
@@ -342,12 +342,12 @@ class MiciOffroadAlerts(NavScroller):
     self.alert_items.append(update_alert_item)
     self._scroller.add_widget(update_alert_item)
 
-    subaru_bridge_data = AlertData(key="SubaruBridgeFlash", text="", severity=0, icon="icons_mici/settings/device/update.png")
-    self.sorted_alerts.append(subaru_bridge_data)
-    subaru_bridge_item = AlertItem(subaru_bridge_data)
-    subaru_bridge_item.set_click_callback(self._confirm_subaru_bridge_flash)
-    self.alert_items.append(subaru_bridge_item)
-    self._scroller.add_widget(subaru_bridge_item)
+    subaru_red_panda_data = AlertData(key="SubaruRedPandaFlash", text="", severity=0, icon="icons_mici/settings/device/update.png")
+    self.sorted_alerts.append(subaru_red_panda_data)
+    subaru_red_panda_item = AlertItem(subaru_red_panda_data)
+    subaru_red_panda_item.set_click_callback(self._confirm_subaru_red_panda_flash)
+    self.alert_items.append(subaru_red_panda_item)
+    self._scroller.add_widget(subaru_red_panda_item)
 
     # Add regular alerts sorted by severity
     for key, config in sorted(OFFROAD_ALERTS.items(), key=lambda x: x[1].get("severity", 0), reverse=True):
@@ -367,8 +367,8 @@ class MiciOffroadAlerts(NavScroller):
     gui_app.push_widget(BigConfirmationDialog("slide to\nuninstall", icon, lambda: self.params.put_bool("DoUninstall", True, block=True),
                                               exit_on_confirm=False))
 
-  def _confirm_subaru_bridge_flash(self):
-    monitor = get_bridge_monitor()
+  def _confirm_subaru_red_panda_flash(self):
+    monitor = get_red_panda_monitor()
     if monitor.snapshot().state not in ("needs_flash", "error"):
       return
     icon = gui_app.texture("icons_mici/settings/device/update.png", 64, 64)
@@ -383,7 +383,7 @@ class MiciOffroadAlerts(NavScroller):
     while True:
       self._pending_params = ({"UpdaterNewDescription": self.params.get("UpdaterNewDescription")} |
                               {alert_data.key: self.params.get(alert_data.key)
-                               for alert_data in self.sorted_alerts if alert_data.key != "SubaruBridgeFlash"})
+                               for alert_data in self.sorted_alerts if alert_data.key != "SubaruRedPandaFlash"})
       time.sleep(REFRESH_INTERVAL)
 
   def _sort_items(self):
@@ -411,7 +411,7 @@ class MiciOffroadAlerts(NavScroller):
 
     # Handle regular alerts
     for alert_data in self.sorted_alerts:
-      if alert_data.key in ("UpdateAvailable", "SubaruBridgeFlash"):
+      if alert_data.key in ("UpdateAvailable", "SubaruRedPandaFlash"):
         continue  # Skip, handled separately
 
       text = ""
@@ -451,14 +451,14 @@ class MiciOffroadAlerts(NavScroller):
     self._scroller.add_widgets(self._notification_items)
     self._sort_items()
 
-  def _refresh_subaru_bridge(self):
-    snap = get_bridge_monitor().snapshot()
+  def _refresh_subaru_red_panda(self):
+    snap = get_red_panda_monitor().snapshot()
     state_key = (snap.state, snap.error_msg)
-    if state_key == self._subaru_bridge_state:
+    if state_key == self._subaru_red_panda_state:
       return
-    self._subaru_bridge_state = state_key
+    self._subaru_red_panda_state = state_key
 
-    alert_data = next((a for a in self.sorted_alerts if a.key == "SubaruBridgeFlash"), None)
+    alert_data = next((a for a in self.sorted_alerts if a.key == "SubaruRedPandaFlash"), None)
     if alert_data is None:
       return
 
@@ -485,7 +485,7 @@ class MiciOffroadAlerts(NavScroller):
 
   def _refresh_state(self):
     self._refresh_notifications()
-    self._refresh_subaru_bridge()
+    self._refresh_subaru_red_panda()
 
     # Refresh alerts when thread updates params
     pending_params = self._pending_params
