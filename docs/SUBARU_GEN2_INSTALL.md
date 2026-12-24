@@ -1,6 +1,6 @@
 # Subaru Gen2 Dual-Panda Install and Flashing Guide
 
-This guide adds a Red Panda to a Subaru Global Gen2 car so that openpilot can steer and control your speed at the same time, with EyeSight still active. Controlling speed is called longitudinal control in the comma's settings. In this setup, openpilot's speed commands go through the comma, and its steering commands go through the Red Panda.
+This guide adds a Red Panda to a Subaru Global Gen2 car so that openpilot can steer and control your speed at the same time, with EyeSight still active. Controlling speed is called longitudinal control in the comma's settings. In this setup, the comma sends openpilot's steering and speed commands, and the Red Panda keeps the camera's steering commands from reaching the car.
 
 > [!WARNING]
 > **D harness cars (2023 and newer): openpilot cannot brake.** These cars protect their brake messages with SecOC. Until we make progress on that, the comma cannot send brake commands, so braking comes from the stock EyeSight camera. openpilot controls gas only.
@@ -121,7 +121,7 @@ If the Red Panda already has the latest firmware, no prompt appears. When a late
 
 1. Start the car. Do not change any settings yet.
    - You should see no EyeSight or dashboard warnings.
-   - If you can see the Red Panda's LED, it turns solid green a few seconds after the car starts.
+   - If you can see the Red Panda's LED, its green light comes on a few seconds after the car starts.
 2. Take a short drive and engage openpilot the way you normally do.
    - openpilot should steer, and the car's own adaptive cruise should control your speed. That confirms the Red Panda is flashed, wired in the right order and connected to the comma.
 3. Park, with the car still on. Open **Settings -> Developer** and find **sunnypilot Longitudinal Control (Alpha)**. On stock openpilot it is **openpilot Longitudinal Control (Alpha)**, and on a comma 4 it is **alpha longitudinal**.
@@ -143,9 +143,10 @@ The two ports on the Red Panda do different jobs and are **not interchangeable**
 
 ## Red Panda LED Colors
 
-- **Slow blue blink**: powered, not connected to the comma. Steering is stock. This is what you see with the car off.
-- **Solid green**: connected to the comma. openpilot can steer.
-- **Red**: fault. If the connection to the comma is lost, steering goes back to the car's own lane keeping within a quarter of a second. A few seconds of red while openpilot restarts is normal.
+- **Green on**: connected to the comma and holding back the camera's steering. openpilot can steer.
+- **No green, with the car on**: not connected to the comma. Steering is stock. If the connection is lost while driving, steering goes back to the car's own lane keeping within half a second.
+- **Red fading in and out, and blue flickering**: normal whenever the car is on.
+- **Slow blue blink**: asleep. This is what you see with the car off.
 - **Solid green with a red flicker**: flashing in progress.
 
 ## Troubleshooting
@@ -160,7 +161,7 @@ The two ports on the Red Panda do different jobs and are **not interchangeable**
 - **The comma no longer detects the Red Panda after a flash was interrupted**
   - The first flash also replaces the Red Panda's bootloader. If the cable is pulled during that, the Red Panda may not start again, and the comma cannot repair it.
   - It can be repaired from a computer, using the DFU button on the Red Panda. Ask us for help before trying anything else.
-- **The Red Panda's LED stays dark, or the car's own lane keeping steers instead of openpilot**
+- **The Red Panda's green light never comes on, or the car's own lane keeping steers instead of openpilot**
   - Confirm the cable between the original harness's box and the Red Panda's **USB-C port** is one the [parts list](#1-parts-required) allows.
   - Confirm the order in [step 3](#3-install-both-harnesses). In the other order the comma and the Red Panda are not connected.
 - **EyeSight warning when you start the car**
