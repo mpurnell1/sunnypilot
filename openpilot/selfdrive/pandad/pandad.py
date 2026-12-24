@@ -3,22 +3,35 @@
 import os
 import signal
 import subprocess
+import time
 
 from panda import Panda, PandaDFU
 from openpilot.common.basedir import BASEDIR
 from openpilot.common.params import Params
 from openpilot.common.hardware import HARDWARE
 from openpilot.common.swaglog import cloudlog
+from openpilot.selfdrive.pandad.subaru_long_flasher import flash_subaru_long
+
+
+def wait_for_internal_panda(timeout: int) -> str | None:
+  """The serial of the panda on SPI. Panda() without one picks a panda on USB first, which is a Subaru's Red Panda."""
+  t_start = time.monotonic()
+  while not (serials := Panda.spi_list()):
+    if time.monotonic() - t_start > timeout:
+      return None
+    time.sleep(0.1)
+  return serials[0]
 
 
 def panda_ready() -> bool:
   """Is the panda up and running the firmware we ship?"""
   try:
     # a healthy panda answers on SPI within ~200ms of reset
-    if not Panda.wait_for_panda(None, timeout=1):
+    serial = wait_for_internal_panda(timeout=1)
+    if serial is None:
       cloudlog.warning("no panda found")
       return False
-    with Panda(cli=False) as p:
+    with Panda(serial, cli=False) as p:
       if p.bootstub:
         cloudlog.warning(f"panda stuck in bootstub, version {p.get_version()}")
         return False
@@ -40,8 +53,9 @@ def flash_panda() -> None:
   with PandaDFU(None) as dfu:
     dfu.recover()
 
-  assert Panda.wait_for_panda(None, timeout=5), "panda didn't boot into bootstub"
-  with Panda(cli=False) as p:
+  serial = wait_for_internal_panda(timeout=5)
+  assert serial is not None, "panda didn't boot into bootstub"
+  with Panda(serial, cli=False) as p:
     p.flash()
   cloudlog.warning("done flashing panda")
 
@@ -76,6 +90,9 @@ def main() -> None:
     try:
       cloudlog.event("pandad.flash_and_connect", count=count)
       count += 1
+
+      # custom flasher for the Red Panda of a gen2 Subaru
+      flash_subaru_long()
 
       HARDWARE.reset_internal_panda()
       if not panda_ready():
