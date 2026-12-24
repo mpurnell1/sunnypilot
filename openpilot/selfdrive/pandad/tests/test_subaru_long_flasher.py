@@ -44,6 +44,23 @@ class FakePanda:
     return FAKE_SIG
 
 
+class FakePandaDFU:
+  """One Red Panda held in DFU mode: writing its bootloader brings it back as a panda in its bootstub."""
+  usb_serials: list[str] = []
+
+  def __init__(self, serial: str):
+    self.serial = serial
+
+  @classmethod
+  def usb_list(cls) -> list[str]:
+    return list(cls.usb_serials)
+
+  def recover(self):
+    type(self).usb_serials = []
+    FakePanda.instances["RED1"] = MockDevice("RED1", HW_TYPE_RED_PANDA, False, OLD_SIG, bootstub=True)
+    FakePanda.usb_serials = ["RED1"]
+
+
 class MockDevice:
   def __init__(
     self,
@@ -177,6 +194,7 @@ class TestSubaruRedPandaMonitor(unittest.TestCase):
   def setUp(self):
     FakePanda.reset_counters()
     self.tmp = tempfile.NamedTemporaryFile(delete=False)
+    FakePandaDFU.usb_serials = []
     self.tmp.write(b"fakefw\x00SUBARU-STEERING-v1-BEEF\x00tail")
     self.tmp.close()
     self.state_dir = tempfile.TemporaryDirectory()
@@ -191,6 +209,7 @@ class TestSubaruRedPandaMonitor(unittest.TestCase):
       fw_path=self.tmp.name,
       state_path=self.state_path,
       panda_cls=FakePanda,
+      panda_dfu_cls=FakePandaDFU,
       is_offroad_fn=lambda: offroad_ref[0],
       log_info=lambda _: None,
       log_error=lambda _: None,
@@ -225,6 +244,21 @@ class TestSubaruRedPandaMonitor(unittest.TestCase):
     opens_after_flash = FakePanda.open_calls
     self.assertEqual(mon.poll_once().state, "idle")
     self.assertEqual(FakePanda.open_calls, opens_after_flash)
+
+  def test_dfu_repair(self):
+    FakePanda.usb_serials = []
+    FakePanda.instances = {}
+    FakePandaDFU.usb_serials = ["DFU1"]
+    mon = self._make_monitor([True])
+
+    snap = mon.poll_once()
+    self.assertEqual((snap.state, snap.pending_serials), ("needs_flash", ("dfu:DFU1",)))
+
+    self.assertTrue(mon.start_flash(synchronous=True))
+    self.assertEqual(mon.snapshot().state, "idle")
+    red = FakePanda.instances["RED1"]
+    self.assertEqual((red.sig, red.bootstub), (FAKE_SIG, False))
+    self.assertEqual(mon.poll_once().state, "idle")
 
   def test_already_flashed_is_silent(self):
     red = MockDevice("RED1", HW_TYPE_RED_PANDA, False, FAKE_SIG)
