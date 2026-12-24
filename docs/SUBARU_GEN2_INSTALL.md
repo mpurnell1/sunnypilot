@@ -159,8 +159,8 @@ The two ports on the Red Panda do different jobs and are **not interchangeable**
   - Note the error message, unplug and replug the USB-A to USB-C cable, and tap **Retry Flash**.
   - If it still fails, share the error text so we can diagnose it.
 - **The comma no longer detects the Red Panda after a flash was interrupted**
-  - The first flash also replaces the Red Panda's bootloader. If the cable is pulled during that, the Red Panda may not start again, and the comma cannot repair it.
-  - It can be repaired from a computer, using the DFU button on the Red Panda. Ask us for help before trying anything else.
+  - The first flash also replaces the Red Panda's bootloader. If the cable is pulled during that, the Red Panda may not start again.
+  - With the car off, hold the DFU button on the Red Panda while you plug its USB-A port into the comma's aux USB-C port. The flash prompt appears. Tap it, and the comma repairs the bootloader and then flashes the firmware.
 - **The Red Panda's green light never comes on, or the car's own lane keeping steers instead of openpilot**
   - Confirm the cable between the original harness's box and the Red Panda's **USB-C port** is one the [parts list](#1-parts-required) allows.
   - Confirm the order in [step 3](#3-install-both-harnesses). In the other order the comma and the Red Panda are not connected.
