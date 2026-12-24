@@ -13,7 +13,6 @@ from openpilot.system.ui.lib.wrap_text import wrap_text
 from openpilot.system.ui.widgets import Widget
 from openpilot.system.ui.widgets.html_render import HtmlRenderer
 from openpilot.selfdrive.selfdrived.alertmanager import OFFROAD_ALERTS
-from openpilot.sunnypilot.selfdrive.pandad.subaru_long_flasher import get_red_panda_monitor
 
 
 class AlertColors:
@@ -109,10 +108,6 @@ class AbstractAlert(Widget, ABC):
     self.excessive_actuation_btn = ActionButton(lambda: tr("Acknowledge Excessive Actuation"), style=ButtonStyle.DARK, min_width=800)
     self.excessive_actuation_btn.set_click_callback(excessive_actuation_callback)
 
-    self._subaru_red_panda_state = "idle"
-    self.flash_subaru_red_panda_btn = ActionButton(self._subaru_red_panda_btn_text, style=ButtonStyle.DARK, min_width=600)
-    self.flash_subaru_red_panda_btn.set_click_callback(self._flash_subaru_red_panda)
-
     self.reboot_btn = ActionButton(lambda: tr("Reboot and Update"), min_width=600)
     self.reboot_btn.set_click_callback(lambda: HARDWARE.reboot())
 
@@ -120,16 +115,6 @@ class AbstractAlert(Widget, ABC):
     self.content_rect = rl.Rectangle(0, 0, 0, 0)
     self.scroll_panel_rect = rl.Rectangle(0, 0, 0, 0)
     self.scroll_panel = GuiScrollPanel()
-
-  def _flash_subaru_red_panda(self) -> None:
-    get_red_panda_monitor().start_flash()
-
-  def _subaru_red_panda_btn_text(self) -> str:
-    if self._subaru_red_panda_state == "flashing":
-      return tr("Flashing...")
-    if self._subaru_red_panda_state == "error":
-      return tr("Retry Flash")
-    return tr("Flash Red Panda")
 
   def show_event(self):
     super().show_event()
@@ -209,11 +194,6 @@ class AbstractAlert(Widget, ABC):
       self.excessive_actuation_btn.set_position(actuation_x, footer_y)
       self.excessive_actuation_btn.render()
 
-    elif self.flash_subaru_red_panda_btn.is_visible:
-      flash_x = rect.x + rect.width - AlertConstants.MARGIN - self.flash_subaru_red_panda_btn.rect.width
-      self.flash_subaru_red_panda_btn.set_position(flash_x, footer_y)
-      self.flash_subaru_red_panda_btn.render()
-
     elif self.snooze_btn.is_visible:
       snooze_x = rect.x + rect.width - AlertConstants.MARGIN - self.snooze_btn.rect.width
       self.snooze_btn.set_position(snooze_x, footer_y)
@@ -232,36 +212,19 @@ class OffroadAlert(AbstractAlert):
     active_count = 0
     connectivity_needed = False
     excessive_actuation = False
-    subaru_red_panda_visible = False
-
-    red_panda_snap = get_red_panda_monitor().snapshot()
-    self._subaru_red_panda_state = red_panda_snap.state
 
     for alert_data in self.sorted_alerts:
       text = ""
-      if alert_data.key == "SubaruRedPandaFlash":
-        if red_panda_snap.state == "needs_flash":
-          text = tr("Subaru Red Panda detected. Tap Flash Red Panda to install its firmware.")
-        elif red_panda_snap.state == "flashing":
-          text = tr("Flashing Subaru Red Panda. Do not unplug USB.")
-        elif red_panda_snap.state == "error":
-          detail = f" ({red_panda_snap.error_msg})" if red_panda_snap.error_msg else ""
-          text = tr("Subaru Red Panda flash failed. Tap Retry Flash to try again.") + detail
-        elif red_panda_snap.state == "update_available":
-          text = tr("Subaru Red Panda update available. Plug it into the comma's aux USB-C port to update.")
-      else:
-        alert_json = self.params.get(alert_data.key)
-        if alert_json:
-          text = alert_json.get("text", "").replace("%1", alert_json.get("extra", ""))
+      alert_json = self.params.get(alert_data.key)
+
+      if alert_json:
+        text = alert_json.get("text", "").replace("%1", alert_json.get("extra", ""))
 
       alert_data.text = text
       alert_data.visible = bool(text)
 
       if alert_data.visible:
         active_count += 1
-
-      if alert_data.key == "SubaruRedPandaFlash" and alert_data.visible:
-        subaru_red_panda_visible = True
 
       if alert_data.key == "Offroad_ConnectivityNeeded" and alert_data.visible:
         connectivity_needed = True
@@ -270,9 +233,7 @@ class OffroadAlert(AbstractAlert):
         excessive_actuation = True
 
     self.excessive_actuation_btn.set_visible(excessive_actuation)
-    can_flash_red_panda = subaru_red_panda_visible and red_panda_snap.state in ("needs_flash", "flashing", "error")
-    self.flash_subaru_red_panda_btn.set_visible(can_flash_red_panda and not excessive_actuation)
-    self.snooze_btn.set_visible(connectivity_needed and not excessive_actuation and not can_flash_red_panda)
+    self.snooze_btn.set_visible(connectivity_needed and not excessive_actuation)
     return active_count
 
   def get_content_height(self) -> float:
@@ -299,7 +260,7 @@ class OffroadAlert(AbstractAlert):
     return total_height
 
   def _build_alerts(self):
-    self.sorted_alerts = [AlertData(key="SubaruRedPandaFlash", text="", severity=0)]
+    self.sorted_alerts = []
     for key, config in sorted(OFFROAD_ALERTS.items(), key=lambda x: x[1].get("severity", 0), reverse=True):
       if key == "Offroad_Pairing":
         continue

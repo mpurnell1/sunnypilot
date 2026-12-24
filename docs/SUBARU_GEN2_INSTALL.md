@@ -107,15 +107,14 @@ Flashing involves using the comma device to install new firmware onto your Red P
 1. Turn the car **off**.
 2. Unplug the short USB-C cable from the Red Panda.
 3. Connect the Red Panda's **USB-A port** to the comma's **aux USB-C port** with the USB-A to USB-C data cable. The aux port is the comma's other USB-C port, the one the OBD-C cable is not in.
-4. Within a few seconds a prompt appears in the comma's notifications. Tap it to flash.
-5. Wait about 10 to 20 seconds, and do not unplug anything.
-   - While it is flashing, the comma says so, and the Red Panda's LED is solid green with a red flicker. The LED may go dark briefly the first time.
-   - When it is done, the comma's alert clears and the Red Panda's LED changes to a slow blue blink.
-   - If it fails, the comma shows the reason and a **Retry Flash** button.
+4. Reboot the comma, from its device settings or by unplugging its OBD-C cable and plugging it back in. The comma flashes the Red Panda while it starts up.
+5. Wait one minute after the comma's home screen appears, and do not unplug anything before then.
+   - While it is flashing, the Red Panda's LED is solid green with a red flicker. The LED may go dark briefly the first time.
+   - When it is done, the Red Panda's LED changes to a slow blue blink.
 6. Unplug the USB-A to USB-C cable from the comma.
 7. Plug the short USB-C cable back into the Red Panda's **USB-C port**.
 
-If the Red Panda already has the latest firmware, no prompt appears. When a later software update brings new Red Panda firmware, the comma shows a reminder, and you repeat these steps.
+If the Red Panda already has the latest firmware, nothing is flashed. When a later software update brings new Red Panda firmware, the comma shows a reminder after your next drive, and you repeat these steps.
 
 ## 6. First Drive
 
@@ -151,16 +150,13 @@ The two ports on the Red Panda do different jobs and are **not interchangeable**
 
 ## Troubleshooting
 
-- **No flash prompt when the Red Panda is plugged into the comma**
+- **The Red Panda's LED never shows solid green with a red flicker while the comma starts up**
   - Confirm the cable is in the Red Panda's **USB-A port**, not its USB-C port, and in the comma's aux USB-C port.
   - Confirm the cable is a data cable. Some USB cables only charge.
-  - Confirm the car is off, the comma is on one of the branches in step 4, and your car shows as a Subaru.
-- **The comma says the flash failed**
-  - Note the error message, unplug and replug the USB-A to USB-C cable, and tap **Retry Flash**.
-  - If it still fails, share the error text so we can diagnose it.
-- **The comma no longer detects the Red Panda after a flash was interrupted**
+  - Confirm the comma is on one of the branches in step 4 and your car shows as a Subaru, then reboot the comma again.
+- **The Red Panda's LED stays dark after a flash was interrupted**
   - The first flash also replaces the Red Panda's bootloader. If the cable is pulled during that, the Red Panda may not start again.
-  - With the car off, hold the DFU button on the Red Panda while you plug its USB-A port into the comma's aux USB-C port. The flash prompt appears. Tap it, and the comma repairs the bootloader and then flashes the firmware.
+  - With the car off, hold the DFU button on the Red Panda while you plug its USB-A port into the comma's aux USB-C port, then reboot the comma. The comma repairs the bootloader and then flashes the firmware.
 - **The Red Panda's green light never comes on, or the car's own lane keeping steers instead of openpilot**
   - Confirm the cable between the original harness's box and the Red Panda's **USB-C port** is one the [parts list](#1-parts-required) allows.
   - Confirm the order in [step 3](#3-install-both-harnesses). In the other order the comma and the Red Panda are not connected.
