@@ -205,7 +205,7 @@ class Car:
     # Update carState from CAN
     CS, CS_SP = self.CI.update(can_list)
     if not REPLAY:
-      fw_build = getattr(self.CI.CS, "steering_panda_fw_build", 0)
+      fw_build = CS_SP.steeringPandaFwBuild
       if fw_build and fw_build != self._recorded_red_panda_fw_build:
         self._recorded_red_panda_fw_build = fw_build
         record_seen_red_panda_fw_build(fw_build)
