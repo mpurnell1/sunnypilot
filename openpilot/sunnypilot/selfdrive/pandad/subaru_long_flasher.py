@@ -22,6 +22,9 @@ FW_FILENAME = "subaru_long_fw.bin.signed"
 FW_PATH = os.path.join(os.path.dirname(os.path.abspath(__file__)), FW_FILENAME)
 HW_TYPE_RED_PANDA = b"\x07"
 MONITOR_POLL_INTERVAL = 3.0
+# a Red Panda with no working bootloader, held in DFU mode by its button
+DFU_PREFIX = "dfu:"
+DFU_REPAIR_TIMEOUT = 15.0
 _FW_BUILD_RE = re.compile(rb"SUBARU-STEERING-v\d+-([0-9A-Fa-f]{4})\x00")
 
 
@@ -127,11 +130,26 @@ def _flash_red_panda(panda, fw_path: str, expected_sig: bytes, log_info: Callabl
   return True
 
 
+def _repair_dfu(dfu_serial: str, panda_cls, panda_dfu_cls, log_info: Callable[[str], None]) -> str:
+  """Write the bootloader to a Red Panda in DFU mode and return the serial it comes back with."""
+  before = set(panda_cls.usb_list())
+  log_info(f"Repairing the bootloader of Red Panda {dfu_serial}")
+  panda_dfu_cls(dfu_serial).recover()
+  deadline = time.monotonic() + DFU_REPAIR_TIMEOUT
+  while time.monotonic() < deadline:
+    back = sorted(set(panda_cls.usb_list()) - before)
+    if back:
+      return back[0]
+    time.sleep(0.2)
+  raise RuntimeError(f"Red Panda {dfu_serial} did not come back after its bootloader was written")
+
+
 def flash_subaru_long(
   panda_serials: Iterable[str],
   *,
   fw_path: str = FW_PATH,
   panda_cls=None,
+  panda_dfu_cls=None,
   log_info: Callable[[str], None] | None = None,
   log_error: Callable[[str], None] | None = None,
   log_exception: Callable[[str], None] | None = None,
@@ -152,10 +170,21 @@ def flash_subaru_long(
     return []
 
   expected_sig = panda_cls.get_signature_from_firmware(fw_path)
+  serials = []
+  for serial in panda_serials:
+    if serial.startswith(DFU_PREFIX):
+      try:
+        serials.append(_repair_dfu(serial[len(DFU_PREFIX):], panda_cls, panda_dfu_cls, log_info))
+      except Exception:
+        log_exception(f"Failed to repair Red Panda {serial}")
+        if raise_on_error:
+          raise
+    else:
+      serials.append(serial)
   usb_serials = set(panda_cls.usb_list())
   flashed: list[str] = []
 
-  for serial in panda_serials:
+  for serial in serials:
     if serial not in usb_serials:
       continue
     panda = panda_cls(serial)
@@ -189,6 +218,7 @@ class SubaruRedPandaMonitor:
     fw_path: str = FW_PATH,
     state_path: str | None = None,
     panda_cls=None,
+    panda_dfu_cls=None,
     is_offroad_fn: Callable[[], bool] | None = None,
     poll_interval: float = MONITOR_POLL_INTERVAL,
     log_info: Callable[[str], None] | None = None,
@@ -198,6 +228,7 @@ class SubaruRedPandaMonitor:
     self._fw_path = fw_path
     self._state_path = state_path
     self._panda_cls = panda_cls
+    self._panda_dfu_cls = panda_dfu_cls
     self._is_offroad_fn = is_offroad_fn or _default_is_offroad
     self._poll_interval = poll_interval
     self._log_info, self._log_error, self._log_exception = _default_loggers(log_info, log_error, log_exception)
@@ -218,6 +249,18 @@ class SubaruRedPandaMonitor:
       from panda import Panda
       self._panda_cls = Panda
     return self._panda_cls
+
+  def _get_panda_dfu_cls(self):
+    if self._panda_dfu_cls is None:
+      from panda import PandaDFU
+      self._panda_dfu_cls = PandaDFU
+    return self._panda_dfu_cls
+
+  def _dfu_serials(self) -> list[str]:
+    try:
+      return [DFU_PREFIX + s for s in self._get_panda_dfu_cls().usb_list()]
+    except Exception:
+      return []
 
   def _get_expected_sig(self) -> bytes | None:
     if self._expected_sig is not None:
@@ -308,12 +351,13 @@ class SubaruRedPandaMonitor:
       self._mark_up_to_date_recorded()
 
     can_update = self._has_can_update_available()
+    dfu_serials = self._dfu_serials()
 
     with self._lock:
       if self._state == "flashing":
         return RedPandaMonitorSnapshot(self._state, self._pending_serials, self._error_msg)
       self._checked.update(probed)
-      pending = tuple(sorted(s for s in usb_serials if self._checked.get(s) == "needs_flash"))
+      pending = tuple(sorted(s for s in usb_serials if self._checked.get(s) == "needs_flash")) + tuple(dfu_serials)
       self._pending_serials = pending
       if pending:
         if self._state != "error":
@@ -360,6 +404,7 @@ class SubaruRedPandaMonitor:
         targets,
         fw_path=self._fw_path,
         panda_cls=self._get_panda_cls(),
+        panda_dfu_cls=self._get_panda_dfu_cls(),
         log_info=self._log_info,
         log_error=self._log_error,
         log_exception=self._log_exception,
@@ -368,6 +413,8 @@ class SubaruRedPandaMonitor:
     except Exception as e:
       err_msg = str(e)
 
+    # one repaired from DFU mode comes back under another serial, which the next poll finds
+    targets = [s for s in targets if not s.startswith(DFU_PREFIX)]
     expected_sig = self._get_expected_sig()
     rechecked: dict[str, str] = {}
     if expected_sig is not None:
