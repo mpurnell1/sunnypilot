@@ -5,11 +5,11 @@ import unittest
 from openpilot.selfdrive.pandad.subaru_long_flasher import (
   FW_PATH,
   HW_TYPE_RED_PANDA,
-  SubaruBridgeMonitor,
+  SubaruRedPandaMonitor,
   flash_subaru_long,
   get_fw_build_from_firmware,
-  read_seen_bridge_fw_build,
-  record_seen_bridge_fw_build,
+  read_seen_red_panda_fw_build,
+  record_seen_red_panda_fw_build,
 )
 
 FAKE_SIG = b"\xAB" * 128
@@ -173,21 +173,21 @@ class TestSubaruLongFlasher(unittest.TestCase):
     self.assertTrue(red.closed)
 
 
-class TestSubaruBridgeMonitor(unittest.TestCase):
+class TestSubaruRedPandaMonitor(unittest.TestCase):
   def setUp(self):
     FakePanda.reset_counters()
     self.tmp = tempfile.NamedTemporaryFile(delete=False)
-    self.tmp.write(b"fakefw\x00SUBARU-BRIDGE-v1-BEEF\x00tail")
+    self.tmp.write(b"fakefw\x00SUBARU-STEERING-v1-BEEF\x00tail")
     self.tmp.close()
     self.state_dir = tempfile.TemporaryDirectory()
-    self.state_path = os.path.join(self.state_dir.name, "subaru_bridge_fw_build")
+    self.state_path = os.path.join(self.state_dir.name, "subaru_red_panda_fw_build")
 
   def tearDown(self):
     os.unlink(self.tmp.name)
     self.state_dir.cleanup()
 
   def _make_monitor(self, offroad_ref):
-    return SubaruBridgeMonitor(
+    return SubaruRedPandaMonitor(
       fw_path=self.tmp.name,
       state_path=self.state_path,
       panda_cls=FakePanda,
@@ -295,11 +295,11 @@ class TestSubaruBridgeMonitor(unittest.TestCase):
     mon = self._make_monitor(offroad)
 
     # Matching build stays silent
-    record_seen_bridge_fw_build(0xBEEF, state_path=self.state_path)
+    record_seen_red_panda_fw_build(0xBEEF, state_path=self.state_path)
     self.assertEqual(mon.poll_once().state, "idle")
 
     # Older CAN-seen build surfaces update_available offroad, stays idle onroad
-    record_seen_bridge_fw_build(0x1111, state_path=self.state_path)
+    record_seen_red_panda_fw_build(0x1111, state_path=self.state_path)
     self.assertEqual(mon.poll_once().state, "update_available")
     offroad[0] = False
     self.assertEqual(mon.poll_once().state, "idle")
@@ -313,19 +313,19 @@ class TestSubaruBridgeMonitor(unittest.TestCase):
     self.assertEqual(mon.poll_once().state, "needs_flash")
     self.assertTrue(mon.start_flash(synchronous=True))
     self.assertEqual(mon.snapshot().state, "idle")
-    self.assertEqual(read_seen_bridge_fw_build(state_path=self.state_path), 0xBEEF)
+    self.assertEqual(read_seen_red_panda_fw_build(state_path=self.state_path), 0xBEEF)
     FakePanda.usb_serials = []
     self.assertEqual(mon.poll_once().state, "idle")
 
   def test_plugging_up_to_date_usb_panda_clears_update_available(self):
-    record_seen_bridge_fw_build(0x1111, state_path=self.state_path)
+    record_seen_red_panda_fw_build(0x1111, state_path=self.state_path)
     red = MockDevice("RED1", HW_TYPE_RED_PANDA, False, FAKE_SIG)
     FakePanda.usb_serials = ["RED1"]
     FakePanda.instances = {"RED1": red}
     mon = self._make_monitor([True])
 
     self.assertEqual(mon.poll_once().state, "idle")
-    self.assertEqual(read_seen_bridge_fw_build(state_path=self.state_path), 0xBEEF)
+    self.assertEqual(read_seen_red_panda_fw_build(state_path=self.state_path), 0xBEEF)
 
 
 if __name__ == "__main__":

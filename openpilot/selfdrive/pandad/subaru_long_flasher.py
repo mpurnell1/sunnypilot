@@ -1,11 +1,11 @@
 #!/usr/bin/env python3
-"""Offroad detector and user-confirmed flasher for external Subaru dual-panda Red Panda bridge.
+"""Offroad detector and user-confirmed flasher for the external Red Panda that steers a gen2 Subaru.
 
 Only targets USB-connected external STM32H7 Red Pandas (HW_TYPE_RED_PANDA = b'\\x07');
 internal SPI Tres/Cuatro pandas are skipped. Flashing is always user-initiated
 from the offroad notification (or manual CLI invocation), never silent at boot.
 
-Also compares the 16-bit Fw_Build reported over CAN in ES_Bridge_Status (0x22F)
+Also compares the 16-bit Fw_Build reported over CAN in Steering_Panda_Status
 against the build ID embedded in subaru_long_fw.bin.signed so an out-of-date
 in-car Red Panda surfaces an offroad update reminder before USB is connected.
 """
@@ -22,15 +22,15 @@ FW_FILENAME = "subaru_long_fw.bin.signed"
 FW_PATH = os.path.join(os.path.dirname(os.path.abspath(__file__)), FW_FILENAME)
 HW_TYPE_RED_PANDA = b"\x07"
 MONITOR_POLL_INTERVAL = 3.0
-_FW_BUILD_RE = re.compile(rb"SUBARU-BRIDGE-v\d+-([0-9A-Fa-f]{4})\x00")
+_FW_BUILD_RE = re.compile(rb"SUBARU-STEERING-v\d+-([0-9A-Fa-f]{4})\x00")
 
 
 def _default_state_path() -> str:
   try:
     from openpilot.common.hardware.hw import Paths
-    return os.path.join(Paths.comma_home(), "subaru_bridge_fw_build")
+    return os.path.join(Paths.comma_home(), "subaru_red_panda_fw_build")
   except ImportError:
-    return os.path.expanduser("~/.comma/stats/subaru_bridge_fw_build")
+    return os.path.expanduser("~/.comma/stats/subaru_red_panda_fw_build")
 
 
 def get_fw_build_from_firmware(fw_path: str = FW_PATH) -> int | None:
@@ -41,7 +41,7 @@ def get_fw_build_from_firmware(fw_path: str = FW_PATH) -> int | None:
   return int(match.group(1), 16) if match else None
 
 
-def record_seen_bridge_fw_build(fw_build: int, *, state_path: str | None = None) -> None:
+def record_seen_red_panda_fw_build(fw_build: int, *, state_path: str | None = None) -> None:
   if not (0 < fw_build <= 0xFFFF):
     return
   path = state_path or _default_state_path()
@@ -55,7 +55,7 @@ def record_seen_bridge_fw_build(fw_build: int, *, state_path: str | None = None)
     pass
 
 
-def read_seen_bridge_fw_build(*, state_path: str | None = None) -> int | None:
+def read_seen_red_panda_fw_build(*, state_path: str | None = None) -> int | None:
   path = state_path or _default_state_path()
   try:
     with open(path, encoding="utf-8") as f:
@@ -94,18 +94,18 @@ def _default_loggers(
   return log_info, log_error, log_exception
 
 
-def _is_bridge_up_to_date(panda, expected_sig: bytes) -> bool:
+def _is_red_panda_up_to_date(panda, expected_sig: bytes) -> bool:
   return (not panda.bootstub) and (panda.get_signature() == expected_sig)
 
 
 def _flash_red_panda(panda, fw_path: str, expected_sig: bytes, log_info: Callable[[str], None]) -> bool:
   serial = panda.get_usb_serial()
 
-  if _is_bridge_up_to_date(panda, expected_sig):
-    log_info(f"Subaru bridge Red Panda {serial} already up to date")
+  if _is_red_panda_up_to_date(panda, expected_sig):
+    log_info(f"Subaru Red Panda {serial} already up to date")
     return False
 
-  log_info(f"Flashing Subaru bridge Red Panda {serial}")
+  log_info(f"Flashing Subaru Red Panda {serial}")
   panda.flash(fn=fw_path)
 
   # Factory Red Pandas ship with a release bootstub that rejects debug-signed
@@ -123,7 +123,7 @@ def _flash_red_panda(panda, fw_path: str, expected_sig: bytes, log_info: Callabl
   if actual_sig != expected_sig:
     raise RuntimeError(f"Red Panda {serial} signature mismatch after flash: got {actual_sig.hex()[:16]}, expected {expected_sig.hex()[:16]}")
 
-  log_info(f"Successfully flashed Subaru bridge Red Panda {serial}")
+  log_info(f"Successfully flashed Subaru Red Panda {serial}")
   return True
 
 
@@ -137,7 +137,7 @@ def flash_subaru_long(
   log_exception: Callable[[str], None] | None = None,
   raise_on_error: bool = False,
 ) -> list[str]:
-  """Flash connected external USB Red Panda(s) with Subaru bridge FW.
+  """Flash connected external USB Red Panda(s) with Subaru Red Panda firmware.
 
   Returns the list of serials that were freshly flashed.
   """
@@ -148,7 +148,7 @@ def flash_subaru_long(
   log_info, log_error, log_exception = _default_loggers(log_info, log_error, log_exception)
 
   if not os.path.isfile(fw_path):
-    log_error(f"Subaru bridge firmware not found at {fw_path}")
+    log_error(f"Subaru Red Panda firmware not found at {fw_path}")
     return []
 
   expected_sig = panda_cls.get_signature_from_firmware(fw_path)
@@ -164,7 +164,7 @@ def flash_subaru_long(
         if _flash_red_panda(panda, fw_path, expected_sig, log_info):
           flashed.append(serial)
     except Exception:
-      log_exception(f"Failed to flash Subaru bridge Red Panda {serial}")
+      log_exception(f"Failed to flash Subaru Red Panda {serial}")
       if raise_on_error:
         raise
     finally:
@@ -174,13 +174,13 @@ def flash_subaru_long(
 
 
 @dataclass(frozen=True)
-class BridgeMonitorSnapshot:
+class RedPandaMonitorSnapshot:
   state: str  # "idle" | "update_available" | "needs_flash" | "flashing" | "error"
   pending_serials: tuple[str, ...]
   error_msg: str = ""
 
 
-class SubaruBridgeMonitor:
+class SubaruRedPandaMonitor:
   """Offroad-only USB detector and non-blocking flasher for external Red Pandas."""
 
   def __init__(
@@ -237,24 +237,24 @@ class SubaruBridgeMonitor:
     expected = self._get_expected_fw_build()
     if expected is None:
       return False
-    seen = read_seen_bridge_fw_build(state_path=self._state_path)
+    seen = read_seen_red_panda_fw_build(state_path=self._state_path)
     return (seen is not None) and (seen != expected)
 
   def _mark_up_to_date_recorded(self) -> None:
     expected = self._get_expected_fw_build()
-    if expected is not None and read_seen_bridge_fw_build(state_path=self._state_path) != expected:
-      record_seen_bridge_fw_build(expected, state_path=self._state_path)
+    if expected is not None and read_seen_red_panda_fw_build(state_path=self._state_path) != expected:
+      record_seen_red_panda_fw_build(expected, state_path=self._state_path)
 
   def start(self) -> None:
     with self._lock:
       if self._started:
         return
       self._started = True
-    threading.Thread(target=self._poll_loop, name="subaru_bridge_monitor", daemon=True).start()
+    threading.Thread(target=self._poll_loop, name="subaru_red_panda_monitor", daemon=True).start()
 
-  def snapshot(self) -> BridgeMonitorSnapshot:
+  def snapshot(self) -> RedPandaMonitorSnapshot:
     with self._lock:
-      return BridgeMonitorSnapshot(self._state, self._pending_serials, self._error_msg)
+      return RedPandaMonitorSnapshot(self._state, self._pending_serials, self._error_msg)
 
   def _probe_serial(self, serial: str, expected_sig: bytes) -> str | None:
     panda_cls = self._get_panda_cls()
@@ -263,17 +263,17 @@ class SubaruBridgeMonitor:
       panda = panda_cls(serial)
       if panda.get_type() != HW_TYPE_RED_PANDA or panda.is_internal():
         return "ignore"
-      return "up_to_date" if _is_bridge_up_to_date(panda, expected_sig) else "needs_flash"
+      return "up_to_date" if _is_red_panda_up_to_date(panda, expected_sig) else "needs_flash"
     except Exception:
       return None
     finally:
       if panda is not None:
         panda.close()
 
-  def poll_once(self) -> BridgeMonitorSnapshot:
+  def poll_once(self) -> RedPandaMonitorSnapshot:
     with self._lock:
       if self._state == "flashing":
-        return BridgeMonitorSnapshot(self._state, self._pending_serials, self._error_msg)
+        return RedPandaMonitorSnapshot(self._state, self._pending_serials, self._error_msg)
 
     if not self._is_offroad_fn():
       with self._lock:
@@ -281,7 +281,7 @@ class SubaruBridgeMonitor:
           self._pending_serials = ()
           self._state = "idle"
           self._error_msg = ""
-        return BridgeMonitorSnapshot(self._state, self._pending_serials, self._error_msg)
+        return RedPandaMonitorSnapshot(self._state, self._pending_serials, self._error_msg)
 
     expected_sig = self._get_expected_sig()
     if expected_sig is None:
@@ -311,7 +311,7 @@ class SubaruBridgeMonitor:
 
     with self._lock:
       if self._state == "flashing":
-        return BridgeMonitorSnapshot(self._state, self._pending_serials, self._error_msg)
+        return RedPandaMonitorSnapshot(self._state, self._pending_serials, self._error_msg)
       self._checked.update(probed)
       pending = tuple(sorted(s for s in usb_serials if self._checked.get(s) == "needs_flash"))
       self._pending_serials = pending
@@ -324,7 +324,7 @@ class SubaruBridgeMonitor:
       else:
         self._state = "idle"
         self._error_msg = ""
-      return BridgeMonitorSnapshot(self._state, self._pending_serials, self._error_msg)
+      return RedPandaMonitorSnapshot(self._state, self._pending_serials, self._error_msg)
 
   def _poll_loop(self) -> None:
     try:
@@ -336,7 +336,7 @@ class SubaruBridgeMonitor:
       try:
         self.poll_once()
       except Exception:
-        self._log_exception("SubaruBridgeMonitor poll error")
+        self._log_exception("SubaruRedPandaMonitor poll error")
       time.sleep(self._poll_interval)
 
   def start_flash(self, *, synchronous: bool = False) -> bool:
@@ -350,7 +350,7 @@ class SubaruBridgeMonitor:
     if synchronous:
       self._flash_worker(targets)
     else:
-      threading.Thread(target=self._flash_worker, args=(targets,), name="subaru_bridge_flash", daemon=True).start()
+      threading.Thread(target=self._flash_worker, args=(targets,), name="subaru_red_panda_flash", daemon=True).start()
     return True
 
   def _flash_worker(self, targets: list[str]) -> None:
@@ -393,17 +393,17 @@ class SubaruBridgeMonitor:
         self._error_msg = ""
 
 
-_bridge_monitor: SubaruBridgeMonitor | None = None
-_bridge_monitor_lock = threading.Lock()
+_red_panda_monitor: SubaruRedPandaMonitor | None = None
+_red_panda_monitor_lock = threading.Lock()
 
 
-def get_bridge_monitor() -> SubaruBridgeMonitor:
-  global _bridge_monitor
-  with _bridge_monitor_lock:
-    if _bridge_monitor is None:
-      _bridge_monitor = SubaruBridgeMonitor()
-    _bridge_monitor.start()
-    return _bridge_monitor
+def get_red_panda_monitor() -> SubaruRedPandaMonitor:
+  global _red_panda_monitor
+  with _red_panda_monitor_lock:
+    if _red_panda_monitor is None:
+      _red_panda_monitor = SubaruRedPandaMonitor()
+    _red_panda_monitor.start()
+    return _red_panda_monitor
 
 
 if __name__ == "__main__":
