@@ -241,14 +241,14 @@ class OffroadAlert(AbstractAlert):
       text = ""
       if alert_data.key == "SubaruBridgeFlash":
         if bridge_snap.state == "needs_flash":
-          text = tr("Subaru Bridge Red Panda detected. Tap Flash Red Panda to install bridge firmware.")
+          text = tr("Subaru Red Panda detected. Tap Flash Red Panda to install its firmware.")
         elif bridge_snap.state == "flashing":
-          text = tr("Flashing Subaru Bridge Red Panda. Do not unplug USB.")
+          text = tr("Flashing Subaru Red Panda. Do not unplug USB.")
         elif bridge_snap.state == "error":
           detail = f" ({bridge_snap.error_msg})" if bridge_snap.error_msg else ""
-          text = tr("Subaru Bridge Red Panda flash failed. Tap Retry Flash to try again.") + detail
+          text = tr("Subaru Red Panda flash failed. Tap Retry Flash to try again.") + detail
         elif bridge_snap.state == "update_available":
-          text = tr("Subaru Bridge Red Panda update available. Plug Red Panda into comma USB-C to update.")
+          text = tr("Subaru Red Panda update available. Plug it into the comma's aux USB-C port to update.")
       else:
         alert_json = self.params.get(alert_data.key)
         if alert_json:

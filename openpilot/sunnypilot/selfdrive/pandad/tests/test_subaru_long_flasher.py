@@ -177,7 +177,7 @@ class TestSubaruBridgeMonitor(unittest.TestCase):
   def setUp(self):
     FakePanda.reset_counters()
     self.tmp = tempfile.NamedTemporaryFile(delete=False)
-    self.tmp.write(b"fakefw\x00SUBARU-BRIDGE-v1-BEEF\x00tail")
+    self.tmp.write(b"fakefw\x00SUBARU-STEERING-v1-BEEF\x00tail")
     self.tmp.close()
     self.state_dir = tempfile.TemporaryDirectory()
     self.state_path = os.path.join(self.state_dir.name, "subaru_bridge_fw_build")
