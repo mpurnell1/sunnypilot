@@ -130,7 +130,7 @@ If the Red Panda already has the latest firmware, no prompt appears. When a late
 5. Drive again and engage openpilot.
    - openpilot should now steer and control your speed, with no EyeSight warnings.
 
-If anything feels wrong while you are driving, take over the way you always would, with the brake pedal or the steering wheel.
+If anything feels wrong while you are driving, take over the way you always would, with the brake pedal or the steering wheel, or disengage completely by turning off cruise.
 
 ## Red Panda Ports
 
