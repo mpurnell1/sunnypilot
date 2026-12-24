@@ -46,6 +46,8 @@ Before you move anything, check that the wire at each position in the table has 
 
 In each row of the table, the two wires trade positions.
 
+I found it easier to do the swaps one pair at a time, so there's only two to keep track of and it's easier to know which goes where. And make sure that they are fully seated in their new positions by giving them a good tug. It should click when they lock in.
+
 | Swap | First wire | Its position | Second wire | Its position |
 |---|---|---|---|---|
 | 1 | green | 2 | blue | 4 |
@@ -54,8 +56,6 @@ In each row of the table, the two wires trade positions.
 | 4 | green | 11 | blue | 9 |
 
 [This forum post](https://community.sunnypilot.ai/t/how-to-flip-can-bus-pairs-on-hyundai-kia-genesis-camera-harness/2276?u=mpurnell1) has a video that shows the best way to move the pins. It shows a Hyundai harness, and the method is the same.
-
-I found it easier to do the swaps one pair at a time, so there's only two to keep track of and it's easier to know which goes where. And make sure that they are fully seated in their new positions by giving them a good tug. It should click when they lock in.
 
 ## 3. Install Both Harnesses
 
