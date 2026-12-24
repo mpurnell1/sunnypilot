@@ -1,11 +1,11 @@
 #!/usr/bin/env python3
-"""Offroad detector and user-confirmed flasher for external Subaru dual-panda Red Panda bridge.
+"""Offroad detector and user-confirmed flasher for the external Red Panda that steers a gen2 Subaru.
 
 Only targets USB-connected external STM32H7 Red Pandas (HW_TYPE_RED_PANDA = b'\\x07');
 internal SPI Tres/Cuatro pandas are skipped. Flashing is always user-initiated
 from the offroad notification (or manual CLI invocation), never silent at boot.
 
-Also compares the 16-bit Fw_Build reported over CAN in ES_Bridge_Status (0x22F)
+Also compares the 16-bit Fw_Build reported over CAN in Steering_Panda_Status
 against the build ID embedded in subaru_long_fw.bin.signed so an out-of-date
 in-car Red Panda surfaces an offroad update reminder before USB is connected.
 """
@@ -22,7 +22,7 @@ FW_FILENAME = "subaru_long_fw.bin.signed"
 FW_PATH = os.path.join(os.path.dirname(os.path.abspath(__file__)), FW_FILENAME)
 HW_TYPE_RED_PANDA = b"\x07"
 MONITOR_POLL_INTERVAL = 3.0
-_FW_BUILD_RE = re.compile(rb"SUBARU-BRIDGE-v\d+-([0-9A-Fa-f]{4})\x00")
+_FW_BUILD_RE = re.compile(rb"SUBARU-STEERING-v\d+-([0-9A-Fa-f]{4})\x00")
 
 
 def _default_state_path() -> str:

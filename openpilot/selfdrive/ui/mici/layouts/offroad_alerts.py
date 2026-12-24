@@ -463,14 +463,14 @@ class MiciOffroadAlerts(NavScroller):
       return
 
     if snap.state == "needs_flash":
-      text = tr("Subaru Bridge Red Panda. Tap to flash bridge firmware.")
+      text = tr("Subaru Red Panda. Tap to flash its firmware.")
     elif snap.state == "flashing":
       text = tr("Flashing Red Panda. Do not unplug USB.")
     elif snap.state == "error":
       detail = f" ({snap.error_msg})" if snap.error_msg else ""
       text = tr("Red Panda flash failed. Tap to retry.") + detail
     elif snap.state == "update_available":
-      text = tr("Bridge Red Panda update available. Plug Red Panda into USB to update.")
+      text = tr("Subaru Red Panda update available. Plug it into the aux USB-C port to update.")
     else:
       text = ""
 
