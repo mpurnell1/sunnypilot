@@ -102,7 +102,7 @@ Then start the car once and wait for the comma to show your car as a Subaru, or 
 
 ## 5. Flash the Red Panda
 
-Flashing installs the Red Panda's firmware. The comma does it, with the car off.
+Flashing involves using the comma device to install new firmware onto your Red Panda.
 
 1. Turn the car **off**.
 2. Unplug the short USB-C cable from the Red Panda.
