@@ -48,6 +48,14 @@
     "text": "Subaru Red Panda firmware update available. Plug the Red Panda into the comma's aux USB-C port and reboot the comma.",
     "severity": 0
   },
+  "Offroad_SubaruRedPandaUpdated": {
+    "text": "Subaru Red Panda firmware updated.",
+    "severity": -1
+  },
+  "Offroad_SubaruRedPandaUpdateFailed": {
+    "text": "Subaru Red Panda firmware update failed. Check its USB cable and reboot the comma to try again. %1",
+    "severity": 0
+  },
   "Offroad_UnregisteredHardware": {
     "text": "Device not registered. This device failed to register with comma.ai, so it won't connect or upload to comma.ai servers and receives no support. If you purchased it at comma.ai/shop, open a ticket at comma.ai/support.",
     "severity": 1
