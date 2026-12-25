@@ -109,7 +109,7 @@ The comma flashes the Red Panda when it starts up, so it may already have happen
 3. If the alert is still not there, your car may not be saved on the comma yet. Start the car, wait one minute, and turn it off. Then reboot the comma once more and look again.
 4. If there is still no alert, go on to step 6. The Red Panda may have been flashed at an earlier start, and on the first drive openpilot steers only if it was.
 
-Do not unplug anything while the comma is starting up. If the flash fails, the comma shows **Subaru Red Panda firmware update failed** with the reason.
+Leave the data cable plugged in while the comma is starting up. A flash that is interrupted can leave the Red Panda unable to start, and [troubleshooting](#troubleshooting) has the repair. If the flash fails, the comma shows **Subaru Red Panda firmware update failed** with the reason.
 
 If the data cable stays in the aux USB-C port, you are done. Later updates are flashed whenever the comma starts up.
 
@@ -150,7 +150,7 @@ With the car on:
 - **Green off**: the Red Panda is not connected to the comma, and the car's own lane keeping steers. If the connection is lost while driving, steering goes back to the car's own lane keeping within half a second.
 
 While the comma is flashing it:
-- **Solid green with a red flicker**: do not unplug anything.
+- **Solid green with a red flicker**: firmware is being written. Unplugging the data cable now can leave the Red Panda unable to start.
 
 ## Troubleshooting
 
