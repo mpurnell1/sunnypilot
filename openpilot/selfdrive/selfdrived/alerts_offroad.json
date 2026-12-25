@@ -48,8 +48,8 @@
     "text": "Subaru Red Panda firmware update available. Plug the Red Panda into the comma's aux USB-C port and reboot the comma.",
     "severity": 0
   },
-  "Offroad_SubaruRedPandaUpdated": {
-    "text": "Subaru Red Panda firmware updated.",
+  "Offroad_SubaruRedPandaUpToDate": {
+    "text": "Subaru Red Panda firmware is up to date.",
     "severity": -1
   },
   "Offroad_SubaruRedPandaUpdateFailed": {

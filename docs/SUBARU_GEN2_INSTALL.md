@@ -107,10 +107,9 @@ Flashing involves using the comma device to install new firmware onto your Red P
 1. Turn the car **off**.
 2. Make sure the Red Panda's USB-A cable is in the comma's aux USB-C port. If something else is in that port, unplug it first.
 3. Reboot the comma, from its device settings or by unplugging its OBD-C cable and plugging it back in. The comma flashes the Red Panda while it starts up.
-4. Wait for the comma to show **Subaru Red Panda firmware updated** in its alerts, and do not unplug anything before then.
+4. Wait for the comma to show **Subaru Red Panda firmware is up to date** in its alerts, and do not unplug anything before then.
    - While it is flashing, the Red Panda's LED is solid green with a red flicker. The LED may go dark briefly the first time.
    - If the flash fails, the comma shows **Subaru Red Panda firmware update failed** with the reason.
-   - If the Red Panda already has the latest firmware, no alert shows.
 
 If the cable stays in the aux port, you are done. Later updates are flashed whenever the comma starts up.
 
