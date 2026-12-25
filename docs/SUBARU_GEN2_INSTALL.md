@@ -141,20 +141,25 @@ The two ports on the Red Panda do different jobs and are **not interchangeable**
 
 ## Red Panda LED Colors
 
-- **Green on**: connected to the comma and holding back the camera's steering. openpilot can steer.
-- **No green, with the car on**: not connected to the comma. Steering is stock. If the connection is lost while driving, steering goes back to the car's own lane keeping within half a second.
-- **Red fading in and out, and blue flickering**: normal whenever the car is on.
-- **Slow blue blink**: low power. This is what you see with the car off.
-- **Solid green with a red flicker**: flashing in progress.
+With the car off:
+- **Slow blue blink**: normal. The Red Panda is in low power.
+
+With the car on:
+- **Red fading in and out, with blue flickering**: normal.
+- **Green as well**: openpilot can steer. The Red Panda is connected to the comma and keeps the camera's steering commands from reaching the car.
+- **No green**: the Red Panda is not connected to the comma, and the car's own lane keeping steers. If the connection is lost while driving, steering goes back to the car's own lane keeping within half a second.
+
+While the comma is flashing it:
+- **Solid green with a red flicker**: do not unplug anything.
 
 ## Troubleshooting
 
 - **No firmware alert shows in step 5**
-  - Confirm the cable is in the Red Panda's **USB-A port**, not its USB-C port, and in the comma's aux USB-C port.
-  - Confirm the cable is a data cable. Some USB cables only charge.
+  - Confirm the USB-A to USB-C data cable is in the Red Panda's **USB-A port**, not its USB-C port, and in the comma's aux USB-C port.
+  - Confirm it is a data cable. Some USB cables only charge.
   - Confirm the comma is on one of the branches in step 4.
 - **The comma shows Subaru Red Panda firmware update failed**
-  - Unplug and replug the USB-A to USB-C cable and reboot the comma. If it fails again, share the reason shown in the alert.
+  - Unplug the USB-A to USB-C data cable, plug it back in, and reboot the comma. If it fails again, share the reason shown in the alert.
 - **The Red Panda's LED stays dark after a flash was interrupted**
   - The first flash also replaces the Red Panda's bootloader. If the cable is pulled during that, the Red Panda may not start again.
   - With the car off, hold the DFU button on the Red Panda while you plug its USB-A port into the comma's aux USB-C port, then reboot the comma. The comma repairs the bootloader and then flashes the firmware.
@@ -163,7 +168,7 @@ The two ports on the Red Panda do different jobs and are **not interchangeable**
   - Confirm the order in [step 3](#3-install-both-harnesses). In the other order the comma and the Red Panda are not connected.
 - **EyeSight warning**
   - Turn the car off. Unplug the Red Panda's USB-C cable and the comma's OBD-C cable from the harness boxes. With nothing plugged into the boxes the car is stock again, and the warning should clear the next time you start it.
-  - Check all four swaps on the second harness against the table in step 2, and check that the original harness was not modified.
+  - Check all four swaps on the swapped harness against the table in step 2, and check that the original harness was not modified.
 - **The longitudinal control toggle in step 6 is not in Settings -> Developer**
   - The comma does not see the swapped harness. Check all four swaps against the table in step 2, and check the order in [step 3](#3-install-both-harnesses).
 - **Going back to stock**
