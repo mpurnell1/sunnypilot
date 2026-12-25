@@ -1,6 +1,8 @@
 #!/usr/bin/env python3
 import os
 import re
+import subprocess
+import sys
 import time
 
 from openpilot.cereal import messaging
@@ -12,6 +14,7 @@ from openpilot.selfdrive.selfdrived.alertmanager import set_offroad_alert
 
 FW_PATH = os.path.join(os.path.dirname(os.path.abspath(__file__)), "subaru_long_fw.bin.signed")
 FW_BUILD_RE = re.compile(rb"SUBARU-STEERING-v\d+-([0-9A-F]{4})\x00")
+FLASH_TIMEOUT = 180  # s
 
 
 def get_fw_build() -> int:
@@ -23,7 +26,6 @@ def get_fw_build() -> int:
 def _is_subaru() -> bool:
   CP_bytes = Params().get("CarParamsPersistent")
   return CP_bytes is not None and messaging.log_from_bytes(CP_bytes, car.CarParams).brand == "subaru"
-
 
 def _flash_panda(panda: Panda) -> bool:
   serial = panda.get_usb_serial()
@@ -42,29 +44,33 @@ def _flash_panda(panda: Panda) -> bool:
   return True
 
 
-def flash_subaru_long() -> None:
-  if not _is_subaru():
-    return
-
+def _flash_all() -> None:
+  # the internal panda is on SPI, so a panda on USB is an external one, and one in DFU mode is held there by its button
   try:
-    # the internal panda is on SPI, so a panda in DFU mode on USB is a Red Panda held there by its button
     for serial in PandaDFU.usb_list():
       cloudlog.info(f"Subaru Red Panda in DFU mode found, flashing recovery {serial}")
       PandaDFU(serial).recover()
       time.sleep(1)
-  except Exception as e:
-    cloudlog.exception("Failed to recover Subaru Red Panda")
-    set_offroad_alert("Offroad_SubaruRedPandaUpdateFailed", True, str(e))
-
-  for serial in Panda.usb_list():
-    try:
+    for serial in Panda.usb_list():
       with Panda(serial) as panda:
         if panda.get_type() == Panda.HW_TYPE_RED_PANDA and _flash_panda(panda):
           set_offroad_alert("Offroad_SubaruRedPandaUpdated", True)
-    except Exception as e:
-      cloudlog.exception(f"Failed to flash Subaru Red Panda {serial}")
-      set_offroad_alert("Offroad_SubaruRedPandaUpdateFailed", True, str(e))
+  except Exception as e:
+    cloudlog.exception("Failed to flash Subaru Red Panda")
+    set_offroad_alert("Offroad_SubaruRedPandaUpdateFailed", True, str(e))
+
+
+def flash_subaru_long() -> None:
+  if not _is_subaru() or not (Panda.usb_list() or PandaDFU.usb_list()):
+    return
+
+  try:
+    # the panda library waits without limit for a panda to come back from a reset
+    subprocess.run([sys.executable, __file__], timeout=FLASH_TIMEOUT, check=False)
+  except subprocess.TimeoutExpired:
+    cloudlog.error("Subaru Red Panda flash timed out")
+    set_offroad_alert("Offroad_SubaruRedPandaUpdateFailed", True, "timed out")
 
 
 if __name__ == '__main__':
-  flash_subaru_long()
+  _flash_all()

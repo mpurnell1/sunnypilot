@@ -85,14 +85,17 @@ def main() -> None:
   except Exception:
     cloudlog.exception("pandad.uncaught_exception")
 
+  # custom flasher for the Red Panda of a gen2 Subaru. Once, because a later pass of the loop can be mid-drive
+  try:
+    flash_subaru_long()
+  except Exception:
+    cloudlog.exception("pandad.uncaught_exception")
+
   count = 0
   while not do_exit:
     try:
       cloudlog.event("pandad.flash_and_connect", count=count)
       count += 1
-
-      # custom flasher for the Red Panda of a gen2 Subaru
-      flash_subaru_long()
 
       HARDWARE.reset_internal_panda()
       if not panda_ready():
