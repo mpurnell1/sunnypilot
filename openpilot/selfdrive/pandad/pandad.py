@@ -102,6 +102,12 @@ def main() -> None:
   except Exception:
     cloudlog.exception("pandad.uncaught_exception")
 
+  # custom flasher for the Red Panda of a gen2 Subaru. Once, because a later pass of the loop can be mid-drive
+  try:
+    flash_subaru_long()
+  except Exception:
+    cloudlog.exception("pandad.uncaught_exception")
+
   count = 0
   while not do_exit:
     try:
@@ -122,8 +128,6 @@ def main() -> None:
       if len(panda_serials):
         # custom flasher for xnor's Rivian Longitudinal Upgrade Kit
         flash_rivian_long(panda_serials)
-        # custom flasher for the Red Panda of a gen2 Subaru
-        flash_subaru_long()
         # find the internal supported panda (e.g. skip external Black Panda)
         panda_serials = check_panda_support(panda_serials)
 
