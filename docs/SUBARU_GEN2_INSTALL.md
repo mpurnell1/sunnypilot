@@ -98,19 +98,17 @@ If you use stock openpilot:
 - `mpurnell1/subaru-gen2-long-op` is the standard one, as above.
 - `mpurnell1/subaru-gen2-long-aeb-op` is the experimental one, as above.
 
-Then start the car once and wait for the comma to show your car as a Subaru, or select your Subaru model under **Settings -> Vehicle**. Turn the car off again.
-
 ## 5. Flash the Red Panda
 
 Flashing involves using the comma device to install new firmware onto your Red Panda.
 
-1. Turn the car **off**.
-2. Make sure the Red Panda's USB-A cable is in the comma's aux USB-C port. If something else is in that port, unplug it first.
-3. Reboot the comma, from its device settings or by unplugging its OBD-C cable and plugging it back in. The comma flashes the Red Panda while it starts up.
-4. Wait for the comma to show **Subaru Red Panda firmware updated** in its alerts, and do not unplug anything before then.
-   - While it is flashing, the Red Panda's LED is solid green with a red flicker. The LED may go dark briefly the first time.
-   - If the flash fails, the comma shows **Subaru Red Panda firmware update failed** with the reason.
-   - If no alert shows after two minutes, the Red Panda was either flashed at an earlier start or is not connected. The first drive in step 6 tells you which.
+The comma flashes the Red Panda when it starts up, so it may already have happened when the comma restarted in step 4.
+
+1. Look at the comma's alerts. **Subaru Red Panda firmware updated** means the flash worked, and you can go on to step 6. The alert stays until you drive or reboot the comma.
+2. If the alert is not there, turn the car **off**, make sure the Red Panda's USB-A cable is in the comma's aux USB-C port, and reboot the comma from its device settings or by unplugging its OBD-C cable and plugging it back in. Look again once the comma has started up.
+3. If the alert is still not there, the comma may not know your car yet. Start the car and wait for the comma to show your car as a Subaru, or select your Subaru model under **Settings -> Vehicle**. Turn the car off and reboot the comma once more.
+
+While it is flashing, the Red Panda's LED is solid green with a red flicker, and may go dark briefly the first time. Do not unplug anything until the alert shows. If the flash fails, the comma shows **Subaru Red Panda firmware update failed** with the reason.
 
 If the cable stays in the aux port, you are done. Later updates are flashed whenever the comma starts up.
 
@@ -150,10 +148,11 @@ The two ports on the Red Panda do different jobs and are **not interchangeable**
 
 ## Troubleshooting
 
-- **No firmware alert shows after the comma starts up**
+- **No firmware alert shows after all three parts of step 5**
   - Confirm the cable is in the Red Panda's **USB-A port**, not its USB-C port, and in the comma's aux USB-C port.
   - Confirm the cable is a data cable. Some USB cables only charge.
-  - Confirm the comma is on one of the branches in step 4 and your car shows as a Subaru, then reboot the comma again.
+  - Confirm the comma is on one of the branches in step 4.
+  - If you drove or rebooted after the flash, the alert is gone and the Red Panda may already be flashed. On the first drive in step 6, openpilot steers only if it is.
 - **The comma shows Subaru Red Panda firmware update failed**
   - Unplug and replug the USB-A to USB-C cable and reboot the comma. If it fails again, share the reason shown in the alert.
 - **The Red Panda's LED stays dark after a flash was interrupted**
