@@ -146,8 +146,8 @@ With the car off:
 
 With the car on:
 - **Red fading in and out, with blue flickering**: normal.
-- **Green as well**: openpilot can steer. The Red Panda is connected to the comma and keeps the camera's steering commands from reaching the car.
-- **No green**: the Red Panda is not connected to the comma, and the car's own lane keeping steers. If the connection is lost while driving, steering goes back to the car's own lane keeping within half a second.
+- **Green on**: openpilot can steer. The Red Panda is connected to the comma and keeps the camera's steering commands from reaching the car.
+- **Green off**: the Red Panda is not connected to the comma, and the car's own lane keeping steers. If the connection is lost while driving, steering goes back to the car's own lane keeping within half a second.
 
 While the comma is flashing it:
 - **Solid green with a red flicker**: do not unplug anything.
