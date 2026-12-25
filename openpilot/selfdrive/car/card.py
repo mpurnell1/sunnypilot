@@ -18,7 +18,6 @@ from opendbc.car.carlog import carlog
 from opendbc.car.fw_versions import ObdCallback
 from opendbc.car.car_helpers import get_car, interfaces
 from opendbc.car.interfaces import CarInterfaceBase, RadarInterfaceBase
-from opendbc.safety import ALTERNATIVE_EXPERIENCE
 from openpilot.selfdrive.pandad import can_capnp_to_list, can_list_to_can_capnp
 from openpilot.selfdrive.car.cruise import VCruiseHelper
 from openpilot.selfdrive.car.subaru_module_read import read_modules
@@ -118,10 +117,6 @@ class Car:
       self.RI = RI
 
     self.CP.alternativeExperience = 0
-    # The camera's AEB stays blocked under openpilot longitudinal on this build: the pass-through in
-    # opendbc is unproven against a recognized target.
-    if self.CP.brand == "subaru":
-      self.CP.alternativeExperience |= ALTERNATIVE_EXPERIENCE.DISABLE_STOCK_AEB
     openpilot_enabled_toggle = self.params.get_bool("OpenpilotEnabledToggle")
     controller_available = self.CI.CC is not None and openpilot_enabled_toggle and not self.CP.dashcamOnly
     self.CP.passive = not controller_available or self.CP.dashcamOnly
