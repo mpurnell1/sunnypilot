@@ -28,7 +28,7 @@ A harness box is the small box at the end of a harness that the comma's cable pl
 - A **Red Panda**, for example [Konik's](https://konik.ai/shop/red-panda/).
 - A **second** harness of the same type, with its own harness box, for example Konik's [Subaru B](https://konik.ai/shop/harness/?attribute_harness-type=Subaru+B) or [Subaru D](https://konik.ai/shop/harness/?attribute_harness-type=Subaru+D). This is the harness you modify in step 2. The table in step 2 is for Konik's harness, which has a 26-pin connector at the harness box.
 - A **short (0.5 to 1.5 ft) USB-C to USB-C cable with every pin wired**, to connect a harness box to the Red Panda. A [comma OBD-C cable](https://comma.ai/shop/obd-c-cable) works. So does a passive USB 3.1, USB 3.2 Gen 2 or USB4 cable that lists video (DisplayPort) support. A USB 2.0 charging cable does not work, because it lacks wires the Red Panda needs.
-- A **USB-A to USB-C data cable**, to connect the Red Panda to the comma when you install its firmware in step 5.
+- A **USB-A to USB-C data cable**, to connect the Red Panda to the comma. The comma installs the Red Panda's firmware over it in step 5.
 
 ## 2. Swap the Pins on the Second Harness
 
@@ -81,10 +81,10 @@ The original harness, with the Red Panda, goes nearest the camera. The swapped h
 
 Do **not** plug the Red Panda's USB-C port into the comma. That port carries the car's signals and 12 V, not normal USB.
 
-No USB cable between the comma and the Red Panda is needed while driving.
+Plug the USB-A to USB-C data cable into the Red Panda's **USB-A port** and leave it there.
 
-> [!NOTE]
-> **Optional tip for early development testers:** If you are tucking the Red Panda inside the overhead console (sunglasses holder / dome light assembly), you can leave a USB-A to USB-C cable plugged into the Red Panda's **USB-A port** with the free USB-C end where you can reach it. Plug that end into the comma's aux USB-C port only when the car is off and you are flashing an update. Updates will be more frequent during early development.
+- If the comma's **aux USB-C port** is free, plug the other end into it and leave it plugged in. The aux port is the comma's other USB-C port, the one the OBD-C cable is not in. The comma will then update the Red Panda's firmware whenever it needs to.
+- If the aux port is in use, for example by a chestnut, leave that end where you can reach it. You plug it in only to flash.
 
 ## 4. Install the Software
 
@@ -105,16 +105,14 @@ Then start the car once and wait for the comma to show your car as a Subaru, or 
 Flashing involves using the comma device to install new firmware onto your Red Panda.
 
 1. Turn the car **off**.
-2. Unplug the short USB-C cable from the Red Panda.
-3. Connect the Red Panda's **USB-A port** to the comma's **aux USB-C port** with the USB-A to USB-C data cable. The aux port is the comma's other USB-C port, the one the OBD-C cable is not in.
-4. Reboot the comma, from its device settings or by unplugging its OBD-C cable and plugging it back in. The comma flashes the Red Panda while it starts up.
-5. Wait one minute after the comma's home screen appears, and do not unplug anything before then.
+2. Make sure the Red Panda's USB-A cable is in the comma's aux USB-C port. If something else is in that port, unplug it first.
+3. Reboot the comma, from its device settings or by unplugging its OBD-C cable and plugging it back in. The comma flashes the Red Panda while it starts up.
+4. Wait one minute after the comma's home screen appears, and do not unplug anything before then.
    - While it is flashing, the Red Panda's LED is solid green with a red flicker. The LED may go dark briefly the first time.
-   - When it is done, the Red Panda's LED changes to a slow blue blink.
-6. Unplug the USB-A to USB-C cable from the comma.
-7. Plug the short USB-C cable back into the Red Panda's **USB-C port**.
 
-If the Red Panda already has the latest firmware, nothing is flashed. When a later software update brings new Red Panda firmware, the comma shows a reminder after your next drive, and you repeat these steps.
+If the cable stays in the aux port, you are done. Later updates are flashed whenever the comma starts up.
+
+If the aux port is needed for something else, unplug the Red Panda's cable from the comma, plug back in what was there, and reboot the comma again. When a later software update brings new Red Panda firmware, the comma shows a reminder after your next drive, and you repeat these steps.
 
 ## 6. First Drive
 
@@ -138,7 +136,7 @@ The two ports on the Red Panda do different jobs and are **not interchangeable**
 | Red Panda port | Purpose | Connects to | Cable |
 |---|---|---|---|
 | **USB-C** | The car's signals and 12 V power | The original harness's box | Short USB-C to USB-C cable |
-| **USB-A** | Flashing firmware only, unplugged while driving | The comma's aux USB-C port, with the car off | USB-A to USB-C data cable |
+| **USB-A** | Flashing firmware | The comma's aux USB-C port | USB-A to USB-C data cable |
 
 ## Red Panda LED Colors
 
