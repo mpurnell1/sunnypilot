@@ -83,7 +83,7 @@ Do **not** plug the Red Panda's USB-C port into the comma. That port carries the
 
 Plug the USB-A to USB-C data cable into the Red Panda's **USB-A port** and leave it there.
 
-- If the comma's **aux USB-C port** is free, plug the other end into it and leave it plugged in. The aux port is the comma's other USB-C port, the one the OBD-C cable is not in. The comma will then update the Red Panda's firmware whenever it needs to.
+- If the comma's **aux USB-C port** is free, plug the other end into it and leave it plugged in. The aux port is the comma's other USB-C port, the one the OBD-C cable is not in. The comma will then update the Red Panda's firmware whenever an update is needed.
 - If the aux port is in use, for example by a chestnut, leave that end where you can reach it. You plug it in only to flash.
 
 ## 4. Install the Software

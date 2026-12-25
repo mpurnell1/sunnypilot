@@ -92,7 +92,7 @@ class DeveloperLayoutMici(NavScroller):
                                                       description="Arm with the car off. Then start the car, keep it in Park and wait " +
                                                                   "15 seconds before driving. Part and software numbers are read from " +
                                                                   "the car's modules once as it starts and saved to the drive log. " +
-                                                                  "Turns itself off when done.")
+                                                                  "Turns off when done.")
 
     self._scroller.add_widgets([
       self._adb_toggle,
