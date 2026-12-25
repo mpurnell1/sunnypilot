@@ -13,6 +13,7 @@ from opendbc.car.structs import car
 from panda import Panda
 from openpilot.common.params import Params
 from openpilot.common.swaglog import cloudlog
+from openpilot.selfdrive.selfdrived.alertmanager import set_offroad_alert
 
 FW_PATH = os.path.join(os.path.dirname(os.path.abspath(__file__)), "subaru_long_fw.bin.signed")
 FW_BUILD_RE = re.compile(rb"SUBARU-STEERING-v\d+-([0-9A-F]{4})\x00")
@@ -42,11 +43,11 @@ def _is_subaru() -> bool:
   return False
 
 
-def _flash_panda(panda: Panda) -> None:
+def _flash_panda(panda: Panda) -> bool:
   serial = panda.get_usb_serial()
   if not panda.bootstub and panda.up_to_date(fn=FW_PATH):
     cloudlog.info(f"Subaru Red Panda {serial} already up to date")
-    return
+    return False
 
   cloudlog.info(f"Flashing Subaru Red Panda {serial}")
   panda.flash(fn=FW_PATH)
@@ -56,6 +57,7 @@ def _flash_panda(panda: Panda) -> None:
     panda.flash(fn=FW_PATH)
   assert not panda.bootstub and panda.up_to_date(fn=FW_PATH), "image not running after flash"
   cloudlog.info(f"Successfully flashed Subaru Red Panda {serial}")
+  return True
 
 
 def flash_subaru_long() -> None:
@@ -66,10 +68,11 @@ def flash_subaru_long() -> None:
   for serial in Panda.usb_list():
     try:
       with Panda(serial) as panda:
-        if panda.get_type() == Panda.HW_TYPE_RED_PANDA:
-          _flash_panda(panda)
-    except Exception:
+        if panda.get_type() == Panda.HW_TYPE_RED_PANDA and _flash_panda(panda):
+          set_offroad_alert("Offroad_SubaruRedPandaUpdated", True)
+    except Exception as e:
       cloudlog.exception(f"Failed to flash Subaru Red Panda {serial}")
+      set_offroad_alert("Offroad_SubaruRedPandaUpdateFailed", True, str(e))
 
 
 if __name__ == '__main__':
