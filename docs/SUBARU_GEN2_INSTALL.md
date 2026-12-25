@@ -113,7 +113,7 @@ Do not unplug anything while the comma is starting up. If the flash fails, the c
 
 If the data cable stays in the aux USB-C port, you are done. Later updates are flashed whenever the comma starts up.
 
-If the aux USB-C port is needed for something else, unplug the data cable from the comma, plug back in what was there, and reboot the comma again. When a later software update brings new Red Panda firmware, the comma shows a reminder after your next drive, and you repeat these steps.
+If the aux USB-C port is needed for something else, unplug the data cable from the comma and plug back in what was there. When a later software update brings new Red Panda firmware, the comma shows a reminder after your next drive, and you repeat these steps.
 
 ## 6. First Drive
 
