@@ -24,9 +24,9 @@ After the steps there is a reference for the [Red Panda's ports](#red-panda-port
 
 A harness box is the small box at the end of a harness that the comma's cable plugs into.
 
-- Your comma 3X or [comma 4](https://refer.comma.ai/923QRLQ) (use the link for $50 off if you don't already have one), with the Subaru B or Subaru D harness and harness box it is installed with. Leave this harness as it came. If you moved its wires for longitudinal-only testing, put them back first.
+- Your comma 3X or [comma 4](https://refer.comma.ai/923QRLQ) (use the link for $50 off if you don't already have one), with the Subaru B or Subaru D harness and harness box it is installed with. This guide calls it the original harness. Leave it as it came. If you moved its wires for longitudinal-only testing, put them back first.
 - A **Red Panda**, for example [Konik's](https://konik.ai/shop/red-panda/).
-- A **second** harness of the same type, with its own harness box, for example Konik's [Subaru B](https://konik.ai/shop/harness/?attribute_harness-type=Subaru+B) or [Subaru D](https://konik.ai/shop/harness/?attribute_harness-type=Subaru+D). This is the harness you modify in step 2. The table in step 2 is for Konik's harness, which has a 26-pin connector at the harness box.
+- A **second** harness of the same type, with its own harness box, for example Konik's [Subaru B](https://konik.ai/shop/harness/?attribute_harness-type=Subaru+B) or [Subaru D](https://konik.ai/shop/harness/?attribute_harness-type=Subaru+D). This is the harness you modify in step 2, and from step 3 on this guide calls it the swapped harness. The table in step 2 is for Konik's harness, which has a 26-pin connector at the harness box.
 - A **short (0.5 to 1.5 ft) USB-C to USB-C cable with every pin wired**, to connect a harness box to the Red Panda. A [comma OBD-C cable](https://comma.ai/shop/obd-c-cable) works. So does a passive USB 3.1, USB 3.2 Gen 2 or USB4 cable that lists video (DisplayPort) support. A USB 2.0 charging cable does not work, because it lacks wires the Red Panda needs.
 - A **USB-A to USB-C data cable**, to connect the Red Panda to the comma. The comma installs the Red Panda's firmware over it in step 5.
 
@@ -81,20 +81,20 @@ The original harness, with the Red Panda, goes nearest the camera. The swapped h
 
 Do **not** plug the Red Panda's USB-C port into the comma. That port carries the car's signals and 12 V, not normal USB.
 
-Plug the USB-A to USB-C data cable into the Red Panda's **USB-A port** and leave it there.
+Then plug the USB-A to USB-C data cable into the Red Panda's **USB-A port** and leave it there.
 
-- If the comma's **aux USB-C port** is free, plug the other end into it and leave it plugged in. The aux port is the comma's other USB-C port, the one the OBD-C cable is not in. The comma will then update the Red Panda's firmware whenever an update is needed.
-- If the aux port is in use, for example by a chestnut, leave that end where you can reach it. You plug it in only to flash.
+- If the comma's **aux USB-C port** is free, plug the other end into it now and leave it plugged in. The aux USB-C port is the comma's other USB-C port, the one the OBD-C cable is not in. The comma will then update the Red Panda's firmware whenever an update is needed.
+- If the aux USB-C port is in use, for example by a chestnut, leave that end where you can reach it. You plug it in only to flash, in step 5.
 
 ## 4. Install the Software
 
-Install one of these branches on the comma, the same way you installed the software it runs now.
+Install one of these branches on the comma, the same way you installed the software it runs now. The comma restarts when the install finishes.
 
-If you use sunnypilot:
+sunnypilot:
 - `mpurnell1/subaru-gen2-long` is the standard one. EyeSight's automatic emergency braking is off while openpilot longitudinal is on.
 - `mpurnell1/subaru-gen2-long-aeb` is experimental. EyeSight's automatic emergency braking stays on.
 
-If you use stock openpilot:
+Stock openpilot:
 - `mpurnell1/subaru-gen2-long-op` is the standard one, as above.
 - `mpurnell1/subaru-gen2-long-aeb-op` is the experimental one, as above.
 
@@ -104,15 +104,16 @@ Flashing involves using the comma device to install new firmware onto your Red P
 
 The comma flashes the Red Panda when it starts up, so it may already have happened when the comma restarted in step 4.
 
-1. Look at the comma's alerts. **Subaru Red Panda firmware updated** means the flash worked, and you can go on to step 6. The alert stays until you drive or reboot the comma.
-2. If the alert is not there, turn the car **off**, make sure the Red Panda's USB-A cable is in the comma's aux USB-C port, and reboot the comma from its device settings or by unplugging its OBD-C cable and plugging it back in. Look again once the comma has started up.
-3. If the alert is still not there, the comma may not know your car yet. Start the car and wait for the comma to show your car as a Subaru, or select your Subaru model under **Settings -> Vehicle**. Turn the car off and reboot the comma once more.
+1. Look at the comma's alerts. **Subaru Red Panda firmware updated** means the flash worked, and you can go on to step 6. The alert stays until you start the car or reboot the comma.
+2. If the alert is not there, turn the car **off**, make sure the USB-A to USB-C data cable is in the comma's aux USB-C port, and reboot the comma from its device settings or by unplugging its OBD-C cable and plugging it back in. Look again once the comma has started up.
+3. If the alert is still not there, your car may not be saved on the comma yet. Start the car, wait one minute, and turn it off. Then reboot the comma once more and look again.
+4. If there is still no alert, go on to step 6. The Red Panda may have been flashed at an earlier start, and on the first drive openpilot steers only if it was.
 
-While it is flashing, the Red Panda's LED is solid green with a red flicker, and may go dark briefly the first time. Do not unplug anything until the alert shows. If the flash fails, the comma shows **Subaru Red Panda firmware update failed** with the reason.
+Do not unplug anything while the comma is starting up. If the flash fails, the comma shows **Subaru Red Panda firmware update failed** with the reason.
 
-If the cable stays in the aux port, you are done. Later updates are flashed whenever the comma starts up.
+If the data cable stays in the aux USB-C port, you are done. Later updates are flashed whenever the comma starts up.
 
-If the aux port is needed for something else, unplug the Red Panda's cable from the comma, plug back in what was there, and reboot the comma again. When a later software update brings new Red Panda firmware, the comma shows a reminder after your next drive, and you repeat these steps.
+If the aux USB-C port is needed for something else, unplug the data cable from the comma, plug back in what was there, and reboot the comma again. When a later software update brings new Red Panda firmware, the comma shows a reminder after your next drive, and you repeat these steps.
 
 ## 6. First Drive
 
@@ -143,16 +144,15 @@ The two ports on the Red Panda do different jobs and are **not interchangeable**
 - **Green on**: connected to the comma and holding back the camera's steering. openpilot can steer.
 - **No green, with the car on**: not connected to the comma. Steering is stock. If the connection is lost while driving, steering goes back to the car's own lane keeping within half a second.
 - **Red fading in and out, and blue flickering**: normal whenever the car is on.
-- **Slow blue blink**: asleep. This is what you see with the car off.
+- **Slow blue blink**: low power. This is what you see with the car off.
 - **Solid green with a red flicker**: flashing in progress.
 
 ## Troubleshooting
 
-- **No firmware alert shows after all three parts of step 5**
+- **No firmware alert shows in step 5**
   - Confirm the cable is in the Red Panda's **USB-A port**, not its USB-C port, and in the comma's aux USB-C port.
   - Confirm the cable is a data cable. Some USB cables only charge.
   - Confirm the comma is on one of the branches in step 4.
-  - If you drove or rebooted after the flash, the alert is gone and the Red Panda may already be flashed. On the first drive in step 6, openpilot steers only if it is.
 - **The comma shows Subaru Red Panda firmware update failed**
   - Unplug and replug the USB-A to USB-C cable and reboot the comma. If it fails again, share the reason shown in the alert.
 - **The Red Panda's LED stays dark after a flash was interrupted**
@@ -161,9 +161,11 @@ The two ports on the Red Panda do different jobs and are **not interchangeable**
 - **The Red Panda's green light never comes on, or the car's own lane keeping steers instead of openpilot**
   - Confirm the cable between the original harness's box and the Red Panda's **USB-C port** is one the [parts list](#1-parts-required) allows.
   - Confirm the order in [step 3](#3-install-both-harnesses). In the other order the comma and the Red Panda are not connected.
-- **EyeSight warning when you start the car**
+- **EyeSight warning**
   - Turn the car off. Unplug the Red Panda's USB-C cable and the comma's OBD-C cable from the harness boxes. With nothing plugged into the boxes the car is stock again, and the warning should clear the next time you start it.
   - Check all four swaps on the second harness against the table in step 2, and check that the original harness was not modified.
+- **The longitudinal control toggle in step 6 is not in Settings -> Developer**
+  - The comma does not see the swapped harness. Check all four swaps against the table in step 2, and check the order in [step 3](#3-install-both-harnesses).
 - **Going back to stock**
   - Unplug the Red Panda's USB-C cable from the original harness's box, and plug the comma's OBD-C cable into that box. openpilot then steers and the car's own adaptive cruise controls your speed, as before this install. Both harnesses can stay in place.
   - To drive without the comma, unplug its OBD-C cable too. With nothing plugged into the boxes the car is stock.
