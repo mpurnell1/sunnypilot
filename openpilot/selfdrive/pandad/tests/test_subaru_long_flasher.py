@@ -15,6 +15,7 @@ class FakePanda:
     self.dfu = dfu
     self.signature = OTHER_SIG
     self.bootstub = False
+    self.recovers = True
 
   def __enter__(self):
     return self
@@ -37,8 +38,8 @@ class FakePanda:
       self.signature = Panda.get_signature_from_firmware(fn)
 
   def recover(self):
-    self.release_bootloader = False
-    return True
+    self.release_bootloader = not self.recovers
+    return self.recovers
 
 
 class FakeUsb:
@@ -80,6 +81,7 @@ class TestSubaruLongFlasher:
   def connect(self, mocker, **kwargs):
     panda = FakePanda(**kwargs)
     mocker.patch.object(subaru_long_flasher, "Panda", FakeUsb(panda))
+    self.alert = mocker.patch.object(subaru_long_flasher, "set_offroad_alert")
     mocker.patch.object(subaru_long_flasher, "PandaDFU", FakeDfu(panda))
     mocker.patch.object(subaru_long_flasher.time, "sleep")
     return panda
@@ -93,6 +95,14 @@ class TestSubaruLongFlasher:
     panda = self.connect(mocker, **state)
     flash_subaru_long()
     assert (panda.dfu, panda.bootstub, panda.signature) == (False, False, IMAGE_SIG)
+    self.alert.assert_called_once_with("Offroad_SubaruRedPandaUpdated", True)
+
+  @pytest.mark.usefixtures("subaru")
+  def test_flash_failed(self, mocker):
+    panda = self.connect(mocker, release_bootloader=True)
+    panda.recovers = False
+    flash_subaru_long()
+    self.alert.assert_called_once_with("Offroad_SubaruRedPandaUpdateFailed", True, "bootloader not replaced")
 
   @pytest.mark.usefixtures("subaru")
   def test_other_panda(self, mocker):

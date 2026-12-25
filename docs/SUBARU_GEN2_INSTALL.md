@@ -107,8 +107,10 @@ Flashing involves using the comma device to install new firmware onto your Red P
 1. Turn the car **off**.
 2. Make sure the Red Panda's USB-A cable is in the comma's aux USB-C port. If something else is in that port, unplug it first.
 3. Reboot the comma, from its device settings or by unplugging its OBD-C cable and plugging it back in. The comma flashes the Red Panda while it starts up.
-4. Wait one minute after the comma's home screen appears, and do not unplug anything before then.
+4. Wait for the comma to show **Subaru Red Panda firmware updated** in its alerts, and do not unplug anything before then.
    - While it is flashing, the Red Panda's LED is solid green with a red flicker. The LED may go dark briefly the first time.
+   - If the flash fails, the comma shows **Subaru Red Panda firmware update failed** with the reason.
+   - If the Red Panda already has the latest firmware, no alert shows.
 
 If the cable stays in the aux port, you are done. Later updates are flashed whenever the comma starts up.
 
@@ -148,10 +150,12 @@ The two ports on the Red Panda do different jobs and are **not interchangeable**
 
 ## Troubleshooting
 
-- **The Red Panda's LED never shows solid green with a red flicker while the comma starts up**
+- **No firmware alert shows after the comma starts up**
   - Confirm the cable is in the Red Panda's **USB-A port**, not its USB-C port, and in the comma's aux USB-C port.
   - Confirm the cable is a data cable. Some USB cables only charge.
   - Confirm the comma is on one of the branches in step 4 and your car shows as a Subaru, then reboot the comma again.
+- **The comma shows Subaru Red Panda firmware update failed**
+  - Unplug and replug the USB-A to USB-C cable and reboot the comma. If it fails again, share the reason shown in the alert.
 - **The Red Panda's LED stays dark after a flash was interrupted**
   - The first flash also replaces the Red Panda's bootloader. If the cable is pulled during that, the Red Panda may not start again.
   - With the car off, hold the DFU button on the Red Panda while you plug its USB-A port into the comma's aux USB-C port, then reboot the comma. The comma repairs the bootloader and then flashes the firmware.
