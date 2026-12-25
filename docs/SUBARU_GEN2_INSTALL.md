@@ -1,4 +1,4 @@
-# Subaru Gen2 Dual-Panda Install and Flashing Guide
+# Subaru Gen2 Red Panda Install Guide
 
 This guide adds a Red Panda to a Subaru Global Gen2 car so that openpilot can steer and control your speed at the same time, with EyeSight still active, including automatic emergency braking (AEB). Controlling speed is called longitudinal control in the comma's settings. In this setup, the comma sends openpilot's steering and speed commands, and the Red Panda keeps the camera's steering commands from reaching the car.
 
