@@ -32,7 +32,7 @@ DESCRIPTIONS = {
   'subaru_module_read': tr_noop(
     "Arm with the car off. Then start the car, keep it in Park and wait 15 seconds before driving. " +
     "Part and software numbers are read from the car's modules once as it starts and saved to the drive log. " +
-    "Turns itself off when done."
+    "Turns off when done."
   ),
 }
 
