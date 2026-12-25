@@ -76,7 +76,7 @@ class TestSubaruLongFlasher:
     panda = self.connect(mocker, release_bootloader=release_bootloader)
     flash_subaru_long()
     assert (panda.bootstub, panda.signature) == (False, IMAGE_SIG)
-    self.alert.assert_called_once_with("Offroad_SubaruRedPandaUpToDate", True)
+    self.alert.assert_called_once_with("Offroad_SubaruRedPandaUpdated", True)
 
   @pytest.mark.usefixtures("subaru")
   def test_flash_failed(self, mocker):
