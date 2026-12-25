@@ -25,7 +25,8 @@ from openpilot.selfdrive.car.helpers import convert_to_capnp
 from openpilot.sunnypilot.mads.helpers import set_alternative_experience, set_car_specific_params
 from openpilot.sunnypilot.selfdrive.car import interfaces as sunnypilot_interfaces
 from openpilot.selfdrive.car.subaru_module_read import read_modules
-from openpilot.sunnypilot.selfdrive.pandad.subaru_long_flasher import record_seen_bridge_fw_build
+from openpilot.selfdrive.selfdrived.alertmanager import set_offroad_alert
+from openpilot.sunnypilot.selfdrive.pandad.subaru_long_flasher import get_fw_build
 
 REPLAY = "REPLAY" in os.environ
 
@@ -186,7 +187,7 @@ class Car:
 
     self.is_metric = self.params.get_bool("IsMetric")
     self.initial_cruise_speed = self.params.get("InitialCruiseSpeedKph", return_default=True)
-    self._recorded_bridge_fw_build = 0
+    self.red_panda_fw_build = 0
 
     # card is driven by can recv, expected at 100Hz
     self.rk = Ratekeeper(100, print_delay_threshold=None)
@@ -199,11 +200,9 @@ class Car:
 
     # Update carState from CAN
     CS, CS_SP = self.CI.update(can_list)
-    if not REPLAY:
-      fw_build = getattr(self.CI.CS, "bridge_fw_build", 0)
-      if fw_build and fw_build != self._recorded_bridge_fw_build:
-        self._recorded_bridge_fw_build = fw_build
-        record_seen_bridge_fw_build(fw_build)
+    if not REPLAY and CS_SP.steeringPandaFwBuild not in (0, self.red_panda_fw_build):
+      self.red_panda_fw_build = CS_SP.steeringPandaFwBuild
+      set_offroad_alert("Offroad_SubaruRedPandaUpdate", self.red_panda_fw_build != get_fw_build())
     CS_SP = convert_to_capnp(CS_SP)
 
     # Update radar tracks from CAN

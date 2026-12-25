@@ -13,6 +13,7 @@ from openpilot.common.hardware import HARDWARE
 from openpilot.common.swaglog import cloudlog
 
 from openpilot.sunnypilot.selfdrive.pandad.rivian_long_flasher import flash_rivian_long
+from openpilot.sunnypilot.selfdrive.pandad.subaru_long_flasher import flash_subaru_long
 
 
 def get_expected_signature() -> bytes:
@@ -98,6 +99,12 @@ def main() -> None:
           if health["heartbeat_lost"]:
             Params().put_bool("PandaHeartbeatLost", True, block=True)
             cloudlog.event("heartbeat lost", deviceState=health)
+  except Exception:
+    cloudlog.exception("pandad.uncaught_exception")
+
+  # custom flasher for the Red Panda of a gen2 Subaru. Once, because a later pass of the loop can be mid-drive
+  try:
+    flash_subaru_long()
   except Exception:
     cloudlog.exception("pandad.uncaught_exception")
 
