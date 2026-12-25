@@ -1,3 +1,5 @@
+import subprocess
+
 import pytest
 
 from panda import Panda
@@ -81,9 +83,10 @@ class TestSubaruLongFlasher:
   def connect(self, mocker, **kwargs):
     panda = FakePanda(**kwargs)
     mocker.patch.object(subaru_long_flasher, "Panda", FakeUsb(panda))
-    self.alert = mocker.patch.object(subaru_long_flasher, "set_offroad_alert")
     mocker.patch.object(subaru_long_flasher, "PandaDFU", FakeDfu(panda))
     mocker.patch.object(subaru_long_flasher.time, "sleep")
+    self.alert = mocker.patch.object(subaru_long_flasher, "set_offroad_alert")
+    self.child = mocker.patch.object(subaru_long_flasher.subprocess, "run", side_effect=lambda *args, **kwargs: subaru_long_flasher._flash_all())
     return panda
 
   def test_fw_build(self):
@@ -103,6 +106,13 @@ class TestSubaruLongFlasher:
     panda.recovers = False
     flash_subaru_long()
     self.alert.assert_called_once_with("Offroad_SubaruRedPandaUpdateFailed", True, "bootloader not replaced")
+
+  @pytest.mark.usefixtures("subaru")
+  def test_flash_timeout(self, mocker):
+    self.connect(mocker)
+    self.child.side_effect = subprocess.TimeoutExpired("flasher", 1)
+    flash_subaru_long()
+    self.alert.assert_called_once_with("Offroad_SubaruRedPandaUpdateFailed", True, "timed out")
 
   @pytest.mark.usefixtures("subaru")
   def test_other_panda(self, mocker):
