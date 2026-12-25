@@ -166,4 +166,5 @@ The two ports on the Red Panda do different jobs and are **not interchangeable**
   - Turn the car off. Unplug the Red Panda's USB-C cable and the comma's OBD-C cable from the harness boxes. With nothing plugged into the boxes the car is stock again, and the warning should clear the next time you start it.
   - Check all four swaps on the second harness against the table in step 2, and check that the original harness was not modified.
 - **Going back to stock**
-  - Unplug the Red Panda's USB-C cable and the comma's OBD-C cable from the harness boxes. The car is stock with both harnesses still in place.
+  - Unplug the Red Panda's USB-C cable from the original harness's box, and plug the comma's OBD-C cable into that box. openpilot then steers and the car's own adaptive cruise controls your speed, as before this install. Both harnesses can stay in place.
+  - To drive without the comma, unplug its OBD-C cable too. With nothing plugged into the boxes the car is stock.
