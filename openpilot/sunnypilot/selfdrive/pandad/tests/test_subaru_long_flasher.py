@@ -1,6 +1,6 @@
 import subprocess
-
-import pytest
+import unittest
+from unittest import mock
 
 from panda import Panda
 from openpilot.sunnypilot.selfdrive.pandad import subaru_long_flasher
@@ -74,53 +74,54 @@ class FakeDfu:
     self.panda.bootstub = True
 
 
-@pytest.fixture
-def subaru(mocker):
-  mocker.patch.object(subaru_long_flasher, "_is_subaru", return_value=True)
-
-
-class TestSubaruLongFlasher:
-  def connect(self, mocker, **kwargs):
+class TestSubaruLongFlasher(unittest.TestCase):
+  def connect(self, subaru=True, **kwargs):
     panda = FakePanda(**kwargs)
-    mocker.patch.object(subaru_long_flasher, "Panda", FakeUsb(panda))
-    mocker.patch.object(subaru_long_flasher, "PandaDFU", FakeDfu(panda))
-    mocker.patch.object(subaru_long_flasher.time, "sleep")
-    self.alert = mocker.patch.object(subaru_long_flasher, "set_offroad_alert")
-    self.child = mocker.patch.object(subaru_long_flasher.subprocess, "run", side_effect=lambda *args, **kwargs: subaru_long_flasher._flash_all())
+    self.alert = mock.Mock()
+    self.child = mock.Mock(side_effect=lambda *args, **kwargs: subaru_long_flasher._flash_all())
+    patches = (
+      (subaru_long_flasher, "Panda", FakeUsb(panda)),
+      (subaru_long_flasher, "PandaDFU", FakeDfu(panda)),
+      (subaru_long_flasher, "_is_subaru", mock.Mock(return_value=subaru)),
+      (subaru_long_flasher, "set_offroad_alert", self.alert),
+      (subaru_long_flasher.subprocess, "run", self.child),
+      (subaru_long_flasher.time, "sleep", mock.Mock()),
+    )
+    for target, name, value in patches:
+      patcher = mock.patch.object(target, name, value)
+      patcher.start()
+      self.addCleanup(patcher.stop)
     return panda
 
   def test_fw_build(self):
-    assert 0 < get_fw_build() <= 0xFFFF
+    self.assertTrue(0 < get_fw_build() <= 0xFFFF)
 
-  @pytest.mark.usefixtures("subaru")
-  @pytest.mark.parametrize("state", [{}, {"release_bootloader": True}, {"dfu": True}])
-  def test_flash(self, mocker, state):
-    panda = self.connect(mocker, **state)
-    flash_subaru_long()
-    assert (panda.dfu, panda.bootstub, panda.signature) == (False, False, IMAGE_SIG)
-    self.alert.assert_called_once_with("Offroad_SubaruRedPandaUpdated", True)
+  def test_flash(self):
+    for state in ({}, {"release_bootloader": True}, {"dfu": True}):
+      with self.subTest(state=state):
+        panda = self.connect(**state)
+        flash_subaru_long()
+        self.assertEqual((panda.dfu, panda.bootstub, panda.signature), (False, False, IMAGE_SIG))
+        self.alert.assert_called_once_with("Offroad_SubaruRedPandaUpdated", True)
 
-  @pytest.mark.usefixtures("subaru")
-  def test_flash_failed(self, mocker):
-    panda = self.connect(mocker, release_bootloader=True)
+  def test_flash_failed(self):
+    panda = self.connect(release_bootloader=True)
     panda.recovers = False
     flash_subaru_long()
     self.alert.assert_called_once_with("Offroad_SubaruRedPandaUpdateFailed", True, "bootloader not replaced")
 
-  @pytest.mark.usefixtures("subaru")
-  def test_flash_timeout(self, mocker):
-    self.connect(mocker)
+  def test_flash_timeout(self):
+    self.connect()
     self.child.side_effect = subprocess.TimeoutExpired("flasher", 1)
     flash_subaru_long()
     self.alert.assert_called_once_with("Offroad_SubaruRedPandaUpdateFailed", True, "timed out")
 
-  @pytest.mark.usefixtures("subaru")
-  def test_other_panda(self, mocker):
-    panda = self.connect(mocker, hw_type=Panda.HW_TYPE_BODY)
+  def test_other_panda(self):
+    panda = self.connect(hw_type=Panda.HW_TYPE_BODY)
     flash_subaru_long()
-    assert panda.signature == OTHER_SIG
+    self.assertEqual(panda.signature, OTHER_SIG)
 
-  def test_other_brand(self, mocker):
-    panda = self.connect(mocker)
+  def test_other_brand(self):
+    panda = self.connect(subaru=False)
     flash_subaru_long()
-    assert panda.signature == OTHER_SIG
+    self.assertEqual(panda.signature, OTHER_SIG)
