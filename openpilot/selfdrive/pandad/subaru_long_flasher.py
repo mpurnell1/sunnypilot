@@ -20,7 +20,9 @@ FLASH_TIMEOUT = 180  # s
 def get_fw_build() -> int:
   """The build number a Red Panda running this image reports in Steering_Panda_Status."""
   with open(FW_PATH, "rb") as f:
-    return int(FW_BUILD_RE.search(f.read()).group(1), 16)
+    match = FW_BUILD_RE.search(f.read())
+  assert match is not None, "no build number in the image"
+  return int(match.group(1), 16)
 
 
 def _is_subaru() -> bool:
