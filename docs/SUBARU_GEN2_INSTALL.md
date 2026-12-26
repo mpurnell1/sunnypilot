@@ -27,8 +27,8 @@ A harness box is the small box at the end of a harness that the comma's cable pl
 - Your comma 3X or [comma 4](https://refer.comma.ai/923QRLQ) (use the link for $50 off if you don't already have one), with the Subaru B or Subaru D harness and harness box it is installed with. This guide calls it the original harness. Leave it as it came. If you moved its wires for longitudinal-only testing, put them back first.
 - A **Red Panda**, for example [Konik's](https://konik.ai/shop/red-panda/).
 - A **second** harness of the same type, with its own harness box, for example Konik's [Subaru B](https://konik.ai/shop/harness/?attribute_harness-type=Subaru+B) or [Subaru D](https://konik.ai/shop/harness/?attribute_harness-type=Subaru+D). This is the harness you modify in step 2, and from step 3 on this guide calls it the swapped harness. The table in step 2 is for Konik's harness, which has a 26-pin connector at the harness box.
-- A **short (0.5 to 1.5 ft) USB-C to USB-C cable with every pin wired**, to connect a harness box to the Red Panda. A [comma OBD-C cable](https://comma.ai/shop/obd-c-cable) works. So does a passive USB 3.1, USB 3.2 Gen 2 or USB4 cable that lists video (DisplayPort) support. A USB 2.0 charging cable does not work, because it lacks wires the Red Panda needs.
-- A **USB-A to USB-C data cable**, to connect the Red Panda to the comma. The comma installs the Red Panda's firmware over it in step 5.
+- A **short (0.5 to 1.5 ft) USB-C to USB-C cable with every pin wired**, to connect a harness box to the Red Panda. A [comma OBD-C cable](https://comma.ai/shop/obd-c-cable) works. So does a passive USB 3.1, USB 3.2 Gen 2 or USB4 cable that lists video (DisplayPort) support. A USB 2.0 charging cable does not work, because it lacks wires the Red Panda needs. Neither the Red Panda nor the harness comes with this cable.
+- A **USB-A to USB-C data cable**, to connect the Red Panda to the comma. The comma installs the Red Panda's firmware over it in step 5. The USB-A to USB-A cable that comes with Konik's Red Panda does not fit the comma.
 
 ## 2. Swap the Pins on the Second Harness
 
