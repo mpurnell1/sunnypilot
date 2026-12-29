@@ -66,7 +66,7 @@ def _flash_panda(panda: Panda) -> bool:
 
 
 def _flash_all() -> None:
-  # the internal panda is on SPI, so a panda on USB is an external one, and one in DFU mode is held there by its button
+  # the comma three's internal panda is on USB too, told apart by its type; the others' is on SPI
   try:
     for serial in PandaDFU.usb_list():
       cloudlog.info(f"Subaru Red Panda in DFU mode found, flashing recovery {serial}")

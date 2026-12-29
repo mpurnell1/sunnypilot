@@ -117,9 +117,11 @@ class TestSubaruLongFlasher(unittest.TestCase):
     self.alert.assert_called_once_with("Offroad_SubaruRedPandaUpdateFailed", True, "timed out")
 
   def test_other_panda(self):
-    panda = self.connect(hw_type=Panda.HW_TYPE_BODY)
-    flash_subaru_long()
-    self.assertEqual(panda.signature, OTHER_SIG)
+    for hw_type in (Panda.HW_TYPE_BODY, Panda.HW_TYPE_DOS):
+      with self.subTest(hw_type=hw_type):
+        panda = self.connect(hw_type=hw_type)
+        flash_subaru_long()
+        self.assertEqual(panda.signature, OTHER_SIG)
 
   def test_other_brand(self):
     panda = self.connect(subaru=False)
