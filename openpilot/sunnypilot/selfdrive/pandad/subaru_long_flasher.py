@@ -124,6 +124,6 @@ class RedPandaFlasher:
 
 if __name__ == '__main__':
   # the panda library tries SPI whenever a panda leaves USB, and that bus is pandad's
-  Panda.spi_connect = classmethod(lambda cls, serial: (None, None, None, False))
-  PandaDFU.spi_connect = staticmethod(lambda dfu_serial: (None, None))
+  Panda.spi_connect = classmethod(lambda cls, serial: (None, None, None, False))  # ty: ignore[invalid-assignment]
+  PandaDFU.spi_connect = staticmethod(lambda dfu_serial: (None, None))  # ty: ignore[invalid-assignment]
   _flash_all()
