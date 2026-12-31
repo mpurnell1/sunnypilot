@@ -77,6 +77,8 @@ def get_usb_state() -> list[dict]:
       "devnum": read_int(device / "devnum"),
       "vendorId": vendor_id,
       "productId": product_id,
+      "bcdDevice": read_int(device / "bcdDevice", 16),
+      "serial": read(device / "serial") or "",
       "speedMbps": read_int(device / "speed"),
       "manufacturer": read(device / "manufacturer") or "",
       "product": read(device / "product") or "",
