@@ -3,11 +3,12 @@ import os
 import re
 import subprocess
 import sys
-import time
+import threading
 
 from openpilot.cereal import messaging
 from opendbc.car.structs import car
 from panda import Panda, PandaDFU
+from openpilot.common.hardware.usb import get_usb_state
 from openpilot.common.params import Params
 from openpilot.common.swaglog import cloudlog
 from openpilot.selfdrive.selfdrived.alertmanager import set_offroad_alert
@@ -15,6 +16,7 @@ from openpilot.selfdrive.selfdrived.alertmanager import set_offroad_alert
 FW_PATH = os.path.join(os.path.dirname(os.path.abspath(__file__)), "subaru_long_fw.bin.signed")
 FW_BUILD_RE = re.compile(rb"SUBARU-STEERING-v\d+-([0-9A-F]{4})\x00")
 FLASH_TIMEOUT = 180  # s
+DFU_USB_ID = (0x0483, 0xdf11)
 
 
 def get_fw_build() -> int:
@@ -28,6 +30,7 @@ def get_fw_build() -> int:
 def _is_subaru() -> bool:
   CP_bytes = Params().get("CarParamsPersistent")
   return CP_bytes is not None and messaging.log_from_bytes(CP_bytes, car.CarParams).brand == "subaru"
+
 
 def _flash_panda(panda: Panda) -> bool:
   serial = panda.get_usb_serial()
@@ -46,33 +49,63 @@ def _flash_panda(panda: Panda) -> bool:
   return True
 
 
+def _red_pandas(usb_state: list[dict]) -> list[dict]:
+  # the comma three's internal panda is on USB too; a panda puts its type in bcdDevice, which reads without opening it
+  return [d for d in usb_state if d["vendorId"] in Panda.USB_VIDS and d["productId"] in Panda.USB_PIDS and
+          d["bcdDevice"] >> 8 == Panda.HW_TYPE_RED_PANDA[0]]
+
+
+def _in_dfu(usb_state: list[dict]) -> list[dict]:
+  return [d for d in usb_state if (d["vendorId"], d["productId"]) == DFU_USB_ID]
+
+
 def _flash_all() -> None:
-  # the internal panda is on SPI, so a panda on USB is an external one, and one in DFU mode is held there by its button
-  try:
-    for serial in PandaDFU.usb_list():
-      cloudlog.info(f"Subaru Red Panda in DFU mode found, flashing recovery {serial}")
-      PandaDFU(serial).recover()
-      time.sleep(1)
-    for serial in Panda.usb_list():
-      with Panda(serial) as panda:
-        if panda.get_type() == Panda.HW_TYPE_RED_PANDA and _flash_panda(panda):
-          set_offroad_alert("Offroad_SubaruRedPandaUpdated", True)
-  except Exception as e:
-    cloudlog.exception("Failed to flash Subaru Red Panda")
-    set_offroad_alert("Offroad_SubaruRedPandaUpdateFailed", True, str(e))
+  for serial in PandaDFU.usb_list():
+    cloudlog.info(f"Subaru Red Panda in DFU mode found, flashing recovery {serial}")
+    PandaDFU(serial).recover()  # it comes back as a new device, which gets its own look
+  for device in _red_pandas(get_usb_state()):
+    with Panda(device["serial"]) as panda:
+      if _flash_panda(panda):
+        set_offroad_alert("Offroad_SubaruRedPandaUpdated", True)
+  set_offroad_alert("Offroad_SubaruRedPandaUpdate", False)
 
 
-def flash_subaru_long() -> None:
-  if not _is_subaru() or not (Panda.usb_list() or PandaDFU.usb_list()):
-    return
+class RedPandaFlasher:
+  """Flashes a gen2 Subaru's Red Panda whenever one shows up on USB with the car off."""
+  MAX_FAILURES = 3
 
-  try:
-    # the panda library waits without limit for a panda to come back from a reset
-    subprocess.run([sys.executable, __file__], timeout=FLASH_TIMEOUT, check=False)
-  except subprocess.TimeoutExpired:
-    cloudlog.error("Subaru Red Panda flash timed out")
-    set_offroad_alert("Offroad_SubaruRedPandaUpdateFailed", True, "timed out")
+  def __init__(self):
+    self.thread: threading.Thread | None = None
+    self.checked: set[tuple[int, int]] = set()
+    self.failures = 0
+
+  @property
+  def flashing(self) -> bool:
+    return self.thread is not None and self.thread.is_alive()
+
+  def flash(self) -> None:
+    try:
+      # the panda library waits without limit for a panda to come back from a reset
+      ret = subprocess.run([sys.executable, __file__], timeout=FLASH_TIMEOUT, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True, check=False)
+      failed, output = ret.returncode != 0, ret.stdout.strip()
+    except subprocess.TimeoutExpired:
+      failed, output = True, "timed out"
+    cloudlog.event("Subaru Red Panda flash done", output=output[-1000:], error=failed)
+    self.failures = self.failures + 1 if failed else 0
+    set_offroad_alert("Offroad_SubaruRedPandaUpdateFailed", failed, output.splitlines()[-1] if output else None)
+
+  def update(self, car_off: bool, usb_state: list[dict]) -> None:
+    # a panda gets a new device number each time it comes up, so each one is looked at once
+    present = {(d["busnum"], d["devnum"]) for d in _red_pandas(usb_state) + _in_dfu(usb_state)}
+    if not car_off or self.flashing or present <= self.checked or self.failures >= self.MAX_FAILURES or not _is_subaru():
+      return
+    self.checked = present
+    self.thread = threading.Thread(target=self.flash, daemon=True)
+    self.thread.start()
 
 
 if __name__ == '__main__':
+  # the panda library tries SPI whenever a panda leaves USB, and that bus is pandad's
+  Panda.spi_connect = classmethod(lambda cls, serial: (None, None, None, False))  # ty: ignore[invalid-assignment]
+  PandaDFU.spi_connect = staticmethod(lambda dfu_serial: (None, None))  # ty: ignore[invalid-assignment]
   _flash_all()
