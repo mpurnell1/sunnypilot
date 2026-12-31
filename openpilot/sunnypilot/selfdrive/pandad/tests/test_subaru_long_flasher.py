@@ -161,6 +161,7 @@ class TestRedPandaFlasher(unittest.TestCase):
     flasher.update(True, panda.usb_state())
     self.assertTrue(flasher.flashing)
     release.set()
+    assert flasher.thread is not None
     flasher.thread.join()
     self.assertFalse(flasher.flashing)
 
