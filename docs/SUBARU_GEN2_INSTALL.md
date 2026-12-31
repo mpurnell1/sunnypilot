@@ -18,7 +18,7 @@ The steps, in order:
 5. [Install the software](#5-install-the-software)
 6. [First drive](#6-first-drive)
 
-After the steps there is a reference for the [Red Panda's ports](#red-panda-ports) and [LED colors](#red-panda-led-colors), then [troubleshooting](#troubleshooting).
+After the steps there are instructions for [updating the Red Panda](#updating-the-red-panda), a reference for the [Red Panda's ports](#red-panda-ports) and [LED colors](#red-panda-led-colors), then [troubleshooting](#troubleshooting).
 
 ## 1. Parts Required
 
@@ -30,10 +30,11 @@ A harness box is the small box at the end of a harness that the comma's cable pl
 - A **short (0.5 to 1.5 ft) USB-C to USB-C cable with every pin wired**, to connect a harness box to the Red Panda. A [comma OBD-C cable](https://comma.ai/shop/obd-c-cable) works. So does a passive USB 3.1, USB 3.2 Gen 2 or USB4 cable that lists video (DisplayPort) support. A USB 2.0 charging cable does not work, because it lacks wires the Red Panda needs. Neither the Red Panda nor the harness comes with this cable.
 - A **USB-A to USB-A cable**, to flash the Red Panda from a computer. Konik's Red Panda comes with one.
 - A **Windows, Mac or Linux computer** with a USB-A port.
+- Recommended: a **USB-C to USB-A OTG adapter**, for example [this one](https://www.amazon.com/dp/B07BS8SRWH). It connects the Red Panda to the comma, together with the USB-A to USB-A cable. New Red Panda firmware is then installed by the comma while the car is off, and you do not need a computer or access to the Red Panda again. A USB-C to USB-A charging cable does not work, because the comma treats it as a charger.
 
 ## 2. Flash the Red Panda
 
-Flashing installs new firmware onto your Red Panda. This needs to be done on a computer, before the Red Panda goes in the car. If a later update brings new Red Panda firmware, this step will need to be repeated.
+Flashing installs new firmware onto your Red Panda. This needs to be done on a computer, before the Red Panda goes in the car. If a later update brings new Red Panda firmware, see [updating the Red Panda](#updating-the-red-panda).
 
 1. Make sure nothing is plugged into the Red Panda. Then connect its **USB-A port** to your computer with the USB-A to USB-A cable.
 2. Install [uv](https://docs.astral.sh/uv/), which runs the flashing script. Open a terminal (PowerShell on Windows) and run the line for your computer:
@@ -109,7 +110,14 @@ The original harness, with the Red Panda, goes nearest the camera. The swapped h
 
 Do **not** plug the Red Panda's USB-C port into the comma. That port carries the car's signals and 12 V, not normal USB.
 
-Leave the Red Panda's **USB-A port** empty. It is only for flashing from a computer. Do not connect it to the comma, because the comma may not start with it plugged in.
+If you have the OTG adapter:
+
+1. Plug the USB-A to USB-A cable into the Red Panda's **USB-A port** and into the adapter.
+2. Plug the adapter into the comma's **aux USB-C port**. The aux USB-C port is the comma's other USB-C port, the one the OBD-C cable is not in.
+
+You can leave the adapter plugged into the comma. If you use the aux USB-C port for something else, for example a chestnut, leave the cable and adapter on the Red Panda with the adapter within reach of the comma, and plug it in only for firmware updates. Either way, the Red Panda itself can be tucked away.
+
+If you do not have the adapter, leave the Red Panda's **USB-A port** empty and put the Red Panda where you can reach it. You will need to unplug it for firmware updates.
 
 ## 5. Install the Software
 
@@ -138,6 +146,19 @@ Stock openpilot:
 
 If anything feels wrong while you are driving, take over the way you always would, with the brake pedal or the steering wheel, or disengage completely by turning off cruise.
 
+## Updating the Red Panda
+
+Some software updates come with new Red Panda firmware.
+
+With the OTG adapter:
+
+1. After the software update is installed, turn the car off and make sure the adapter is plugged into the comma's aux USB-C port. The firmware is then installed automatically, usually within a minute.
+2. Wait for the comma to show **Subaru Red Panda firmware updated**. Do not unplug the Red Panda or the adapter before then, because an interrupted install can leave the Red Panda not working until it is flashed again. If no message shows, the Red Panda already has the latest firmware.
+
+If the comma shows **Subaru Red Panda firmware update failed**, check that both ends of the USB-A cable and the adapter are plugged in, then restart the comma.
+
+Without the adapter, the comma shows **Subaru Red Panda firmware update available** when the Red Panda needs new firmware. Unplug the Red Panda from the car and repeat [step 2](#2-flash-the-red-panda).
+
 ## Red Panda Ports
 
 The two ports on the Red Panda do different jobs and are **not interchangeable**.
@@ -145,7 +166,7 @@ The two ports on the Red Panda do different jobs and are **not interchangeable**
 | Red Panda port | Purpose | Connects to | Cable |
 |---|---|---|---|
 | **USB-C** | The car's signals and 12 V power | The original harness's box | Short USB-C to USB-C cable |
-| **USB-A** | Flashing firmware | A computer. Empty in the car | USB-A to USB-A cable |
+| **USB-A** | Flashing firmware | A computer for the first flash, then the comma's aux USB-C port through the OTG adapter for updates | USB-A to USB-A cable |
 
 ## Red Panda LED Colors
 
@@ -172,7 +193,7 @@ While you are flashing it:
   - Unplug the Red Panda. Hold its DFU button while you plug it back into the computer, then let go and run the flashing script again. If it says Windows needs a driver, follow the driver steps in [step 2](#2-flash-the-red-panda).
   - If it still does not finish, share everything the script printed.
 - **The comma does not start, or loses its connection**
-  - Confirm nothing is plugged into the Red Panda's USB-A port.
+  - Unplug the OTG adapter from the comma and restart it. If it starts without the adapter, plug the adapter in only for firmware updates, after the comma has started.
 - **The Red Panda's green light never comes on, or the car's own lane keeping steers instead of openpilot**
   - Confirm the Red Panda is flashed. If its light is solid blue with the car on, repeat [step 2](#2-flash-the-red-panda).
   - Confirm the cable between the original harness's box and the Red Panda's **USB-C port** is one the [parts list](#1-parts-required) allows.
